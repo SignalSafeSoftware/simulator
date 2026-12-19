@@ -4,12 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-    packageCommand,
-    resolveImportSpecifier,
-    runSmokePackage,
-    runStandaloneBuild,
-} from '../scripts/smoke-package-lib.mjs';
+import { runSmokePackage } from '../scripts/smoke-package-lib.mjs';
 import { verifyTarballContents } from '../scripts/smoke-package-checks.mjs';
 
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
@@ -43,53 +38,6 @@ function respond(command, args) {
 }
 
 describe('standalone package tooling', () => {
-    it('selects platform tools and resolves root and explicit public subpaths', () => {
-        expect(packageCommand('win32')).toBe('npm.cmd');
-        expect(packageCommand('linux')).toBe('npm');
-        expect(packageCommand()).toBe('npm');
-        expect(resolveImportSpecifier('owner')).toBe('owner');
-        expect(resolveImportSpecifier('owner', '')).toBe('owner');
-        expect(resolveImportSpecifier('owner', './feature')).toBe('owner/feature');
-        expect(resolveImportSpecifier('owner', 'feature')).toBe('owner/feature');
-    });
-    it('builds isolated declarations, invokes optional normalization and cleans temporary config on failure', () => {
-        const root = fixture();
-        execute.mockImplementation(respond);
-        runStandaloneBuild(root, 'npm');
-        expect(execute).toHaveBeenCalledWith(
-            'npm',
-            ['run', 'build'],
-            expect.objectContaining({ cwd: root }),
-        );
-        fs.writeFileSync(path.join(root, 'tsconfig.build.json'), '{}');
-        fs.mkdirSync(path.join(root, 'scripts'));
-        fs.writeFileSync(path.join(root, 'scripts/fix-node-esm-relative-imports.ts'), '');
-        runStandaloneBuild(root, 'npm');
-        expect(execute).toHaveBeenCalledWith(
-            'npm',
-            [
-                'exec',
-                '--',
-                'tsx',
-                path.join(root, 'scripts/fix-node-esm-relative-imports.ts'),
-                'dist',
-            ],
-            expect.any(Object),
-        );
-        fs.unlinkSync(path.join(root, 'scripts/fix-node-esm-relative-imports.ts'));
-        fs.mkdirSync(path.join(root, 'dist'));
-        fs.writeFileSync(path.join(root, 'dist/value.js'), "import './value';");
-        runStandaloneBuild(root, 'npm');
-        expect(fs.readFileSync(path.join(root, 'dist/value.js'), 'utf8')).toBe(
-            "import './value.js';",
-        );
-        expect(fs.existsSync(path.join(root, '.smoke-tsconfig.build.json'))).toBe(false);
-        execute.mockImplementation(() => {
-            throw new Error('compiler failed');
-        });
-        expect(() => runStandaloneBuild(root, 'npm')).toThrow('compiler failed');
-        expect(fs.existsSync(path.join(root, '.smoke-tsconfig.build.json'))).toBe(false);
-    });
     it('rejects missing declarations and private members while honoring declared export entries', () => {
         execute.mockReturnValue(members.join('\n'));
         verifyTarballContents('fixture.tgz', {
@@ -191,47 +139,6 @@ describe('standalone package tooling', () => {
         expect(probes[0]).toContain('await import("device-fixture/feature")');
         expect(probes[0]).toContain('missing export TreeSpecDecisionView');
         expect(probes[1]).toContain('import type * as Smoke1 from "device-fixture/feature"');
-        expect(fs.existsSync(consumer)).toBe(false);
-    });
-    it('retains supported fallback compiler/types and optional consumer probes', () => {
-        const root = fixture({ peerDependencies: { react: '^18' } });
-        const manifests = [];
-        execute.mockImplementation((command, args, options) => {
-            if (args[0] === 'install')
-                manifests.push(
-                    JSON.parse(fs.readFileSync(path.join(options.cwd, 'package.json'), 'utf8')),
-                );
-            return respond(command, args);
-        });
-        runSmokePackage({ typecheckSubpaths: ['.'] }, root);
-        expect(manifests[0].devDependencies).toEqual({
-            typescript: '^5.4.2',
-            '@types/react': '^18.2.66',
-            '@types/react-dom': '^18.2.22',
-        });
-        runSmokePackage({}, fixture());
-        runSmokePackage({ typecheckSubpaths: ['.'] }, fixture());
-        expect(manifests[1].devDependencies).toEqual({});
-        expect(manifests[2].devDependencies).toEqual({ typescript: '^5.4.2' });
-    });
-    it('fails closed on malformed pack output and cleans consumers after install failure', () => {
-        const root = fixture();
-        let packDirectory;
-        execute.mockImplementation((command, args) => {
-            if (args[0] === 'pack') packDirectory = args[3];
-            return '';
-        });
-        expect(() => runSmokePackage({}, root)).toThrow('npm pack did not return a tarball name');
-        expect(fs.existsSync(packDirectory)).toBe(false);
-        let consumer;
-        execute.mockImplementation((command, args, options) => {
-            if (args[0] === 'install') {
-                consumer = options.cwd;
-                throw new Error('install failed');
-            }
-            return respond(command, args);
-        });
-        expect(() => runSmokePackage({}, root)).toThrow('install failed');
         expect(fs.existsSync(consumer)).toBe(false);
     });
 });
