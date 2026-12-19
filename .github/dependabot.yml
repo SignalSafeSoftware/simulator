@@ -14,8 +14,8 @@ updates:
         patterns: [vitest, "@vitest/*"]
     directories:
       - /
-      - /packages/simulator-device/docs/examples/local-apps
-      - /packages/simulator-editor-react/docs/examples/editor
+      - /packages/device/react/docs/examples/local-apps
+      - /packages/editor/react/docs/examples/editor
     cooldown:
       default-days: 7
     schedule:

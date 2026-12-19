@@ -2,7 +2,7 @@ name: Set up package verification
 description: Verify the pinned tools and install the immutable workspace and isolated fixtures
 inputs:
   owner:
-    description: Package directory name, all for full analysis, or empty for the root audit
+    description: Package slug, all for full analysis, or empty for the root audit
     required: false
     default: ''
 runs:
@@ -60,8 +60,8 @@ runs:
           *) exit 1 ;;
         esac
         if [[ $OWNER == simulator-device || $OWNER == all ]]; then
-          npm ci --prefix packages/simulator-device/docs/examples/local-apps --engine-strict --ignore-scripts --strict-peer-deps
+          npm ci --prefix packages/device/react/docs/examples/local-apps --engine-strict --ignore-scripts --strict-peer-deps
         fi
         if [[ $OWNER == simulator-editor-react || $OWNER == all ]]; then
-          npm ci --prefix packages/simulator-editor-react/docs/examples/editor --ignore-scripts --engine-strict --strict-peer-deps
+          npm ci --prefix packages/editor/react/docs/examples/editor --ignore-scripts --engine-strict --strict-peer-deps
         fi

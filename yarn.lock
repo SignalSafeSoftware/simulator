@@ -523,9 +523,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@signalsafe/simulator-core@npm:0.7.4, @signalsafe/simulator-core@workspace:packages/simulator-core":
+"@signalsafe/simulator-core@npm:0.7.4, @signalsafe/simulator-core@workspace:packages/core":
   version: 0.0.0-use.local
-  resolution: "@signalsafe/simulator-core@workspace:packages/simulator-core"
+  resolution: "@signalsafe/simulator-core@workspace:packages/core"
   dependencies:
     "@signalsafe/tree-spec": "npm:^0.4.1"
     "@types/node": "npm:26.6.12"
@@ -540,9 +540,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@signalsafe/simulator-device@npm:0.22.3, @signalsafe/simulator-device@workspace:packages/simulator-device":
+"@signalsafe/simulator-device@npm:0.22.3, @signalsafe/simulator-device@workspace:packages/device/react":
   version: 0.0.0-use.local
-  resolution: "@signalsafe/simulator-device@workspace:packages/simulator-device"
+  resolution: "@signalsafe/simulator-device@workspace:packages/device/react"
   dependencies:
     "@signalsafe/simulator-core": "npm:0.7.4"
     "@signalsafe/simulator-react": "npm:0.22.4"
@@ -569,9 +569,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@signalsafe/simulator-editor-react@workspace:packages/simulator-editor-react":
+"@signalsafe/simulator-editor-react@workspace:packages/editor/react":
   version: 0.0.0-use.local
-  resolution: "@signalsafe/simulator-editor-react@workspace:packages/simulator-editor-react"
+  resolution: "@signalsafe/simulator-editor-react@workspace:packages/editor/react"
   dependencies:
     "@popperjs/core": "npm:2.11.8"
     "@signalsafe/simulator-core": "npm:0.7.4"
@@ -607,9 +607,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@signalsafe/simulator-react@npm:0.22.4, @signalsafe/simulator-react@workspace:packages/simulator-react":
+"@signalsafe/simulator-react@npm:0.22.4, @signalsafe/simulator-react@workspace:packages/react":
   version: 0.0.0-use.local
-  resolution: "@signalsafe/simulator-react@workspace:packages/simulator-react"
+  resolution: "@signalsafe/simulator-react@workspace:packages/react"
   dependencies:
     "@signalsafe/simulator-core": "npm:0.7.4"
     "@signalsafe/simulator-theme-bootstrap": "npm:0.13.7"
@@ -641,9 +641,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@signalsafe/simulator-theme-bootstrap@npm:0.13.7, @signalsafe/simulator-theme-bootstrap@workspace:packages/simulator-theme-bootstrap":
+"@signalsafe/simulator-theme-bootstrap@npm:0.13.7, @signalsafe/simulator-theme-bootstrap@workspace:packages/theme/bootstrap":
   version: 0.0.0-use.local
-  resolution: "@signalsafe/simulator-theme-bootstrap@workspace:packages/simulator-theme-bootstrap"
+  resolution: "@signalsafe/simulator-theme-bootstrap@workspace:packages/theme/bootstrap"
   dependencies:
     "@signalsafe/simulator-core": "npm:0.7.4"
     "@signalsafe/simulator-device": "npm:0.22.3"

@@ -3,7 +3,11 @@
     "private": true,
     "packageManager": "yarn@4.19.0",
     "workspaces": [
-        "packages/*"
+        "packages/core",
+        "packages/device/react",
+        "packages/editor/react",
+        "packages/react",
+        "packages/theme/bootstrap"
     ],
     "scripts": {
         "build:workspaces": "yarn workspaces foreach -A --topological-dev --exclude @signalsafe/simulator-theme-bootstrap run build",

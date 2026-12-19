@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       packages: ${{ steps.select.outputs.packages }}
+      paths: ${{ steps.select.outputs.paths }}
       runtime: ${{ steps.select.outputs.runtime }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -27,7 +28,7 @@ jobs:
       - name: Verify selection, dependency boundaries and release order
         run: |
           mkdir -p coverage
-          node --experimental-test-coverage --test-coverage-include=scripts/plan.mjs --test-coverage-include=scripts/node-esm.mjs --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=lcov --test-reporter-destination=coverage/plan.lcov --test scripts/plan.test.mjs tests/node-esm.test.mjs
+          node --experimental-test-coverage --test-coverage-include=scripts/plan.mjs --test-coverage-include=scripts/workspaces.mjs --test-coverage-include=scripts/check-module-boundaries.mjs --test-coverage-include=scripts/node-esm.mjs --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=lcov --test-reporter-destination=coverage/plan.lcov --test scripts/plan.test.mjs tests/check-module-boundaries.test.mjs tests/node-esm.test.mjs
           node scripts/plan.mjs release | tee coverage/release-plan.json
           git rev-parse HEAD > coverage/revision.txt
           test "$(cat coverage/revision.txt)" = "$GITHUB_SHA"
@@ -36,6 +37,8 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
+          paths=$(node scripts/workspaces.mjs)
+          echo "paths=$paths" >> "$GITHUB_OUTPUT"
           packages=$(node scripts/plan.mjs changed "$BASE")
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
           runtime=$(jq -c 'map(select(. != "simulator-editor-react"))' <<< "$packages")
@@ -60,6 +63,8 @@ jobs:
   verify:
     needs: plan
     if: needs.plan.outputs.packages != '[]'
+    env:
+      PACKAGE_SLUG: ${{ matrix.package }}
     name: ${{ matrix.package }} (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -73,7 +78,7 @@ jobs:
             node: 22
     defaults:
       run:
-        working-directory: packages/${{ matrix.package }}
+        working-directory: ${{ fromJSON(needs.plan.outputs.paths)[matrix.package] }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -88,11 +93,11 @@ jobs:
         if: matrix.package == 'simulator-device' || matrix.package == 'simulator-editor-react'
         run: |
           example=docs/examples/editor
-          if [[ $PWD == */simulator-device ]]; then example=docs/examples/local-apps; fi
+          if [[ $PACKAGE_SLUG == simulator-device ]]; then example=docs/examples/local-apps; fi
           npm audit --prefix "$example" --package-lock-only --ignore-scripts --include=dev --include=optional --include=peer --audit-level=info
       - name: Check, build and test
         run: |
-          case "${PWD##*/}" in
+          case "$PACKAGE_SLUG" in
             simulator-theme-bootstrap) yarn run publish:dry-run ;;
             simulator-editor-react)
               yarn run typecheck
@@ -107,7 +112,7 @@ jobs:
               yarn run check:duplication
               yarn run build
               yarn run typecheck
-              if [[ $PWD == */simulator-device ]]; then
+              if [[ $PACKAGE_SLUG == simulator-device ]]; then
                 yarn run check:gallery
                 yarn build:gallery
               fi
@@ -119,7 +124,7 @@ jobs:
       - name: Verify packaged UI and examples in Chromium
         if: matrix.node == 24 && matrix.package != 'simulator-core' && matrix.package != 'simulator-react'
         run: |
-          case "${PWD##*/}" in
+          case "$PACKAGE_SLUG" in
             simulator-device)
               cd docs/examples/local-apps
               node node_modules/@playwright/test/cli.js install --with-deps chromium
@@ -143,8 +148,8 @@ jobs:
         if: matrix.node == 24
         run: |
           mkdir -p "$RUNNER_TEMP/candidate/reports"
-          prefix="packages/${PWD##*/}/"
-          jq -r --arg prefix "$prefix" '.reports[] | select(startswith($prefix)) | ltrimstr($prefix)' ../../sonar-coverage.json |
+          prefix="${PWD#"$GITHUB_WORKSPACE/"}/"
+          jq -r --arg prefix "$prefix" '.reports[] | select(startswith($prefix)) | ltrimstr($prefix)' "$GITHUB_WORKSPACE/sonar-coverage.json" |
             while read -r file; do
               test -s "$file"
               destination="$RUNNER_TEMP/candidate/reports/$file"
@@ -165,6 +170,8 @@ jobs:
   runtime:
     needs: [plan, verify]
     if: needs.plan.outputs.runtime != '[]'
+    env:
+      PACKAGE_SLUG: ${{ matrix.package }}
     name: Packed ${{ matrix.package }} (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -190,10 +197,10 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Verify and exercise the isolated consumer
-        working-directory: packages/${{ matrix.package }}
+        working-directory: ${{ fromJSON(needs.plan.outputs.paths)[matrix.package] }}
         run: |
           (cd "$RUNNER_TEMP/runtime-artifacts" && sha256sum -c SHA256SUMS)
-          if [[ $PWD == */simulator-theme-bootstrap ]]; then
+          if [[ $PACKAGE_SLUG == simulator-theme-bootstrap ]]; then
             npm run smoke:package
             npm run publish:dry-run
             mkdir "$RUNNER_TEMP/theme-package"
@@ -205,8 +212,8 @@ jobs:
           cp tests/runtime-compatibility.mjs "$RUNNER_TEMP/runtime-consumer/"
           owner=$PWD
           peers=(dependencies.react=18.3.1 dependencies.react-dom=18.3.1)
-          if [[ $owner == */simulator-core ]]; then peers=(dependencies.@signalsafe/tree-spec=0.4.1); fi
-          if [[ $owner == */simulator-device ]]; then
+          if [[ $PACKAGE_SLUG == simulator-core ]]; then peers=(dependencies.@signalsafe/tree-spec=0.4.1); fi
+          if [[ $PACKAGE_SLUG == simulator-device ]]; then
             node scripts/copy-runtime-artifacts.mjs runtime-artifacts
             cd "$RUNNER_TEMP/runtime-consumer"
             node "$owner/scripts/prepare-runtime-consumer.mjs" "$RUNNER_TEMP/runtime-artifacts" "$PWD"
@@ -250,11 +257,13 @@ jobs:
           python -m zipfile -e "$RUNNER_TEMP/archives/native-root-$GITHUB_SHA/"* coverage
           test "$(cat coverage/revision.txt)" = "$GITHUB_SHA"
           node scripts/plan.mjs release | cmp - coverage/release-plan.json
+          paths=$(node scripts/workspaces.mjs)
           for owner in $(jq -r '.[]' <<< "$PACKAGES"); do
             dir="$RUNNER_TEMP/candidates/$owner"
             python -m zipfile -e "$RUNNER_TEMP/archives/candidate-$owner-$GITHUB_SHA/"* "$dir"
             test "$(cat "$dir/revision.txt")" = "$GITHUB_SHA"
-            cp -R "$dir/reports/." "packages/$owner/"
+            location=$(jq -er --arg owner "$owner" '.[$owner]' <<< "$paths")
+            cp -R "$dir/reports/." "$location/"
           done
       - uses: $/.github/actions/setup-packages
         with:

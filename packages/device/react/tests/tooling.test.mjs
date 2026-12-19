@@ -1,0 +1,110 @@
+// @vitest-environment node
+import { createHash } from 'node:crypto';
+import { resolve } from 'node:path';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const state = vi.hoisted(() => ({
+    files: new Map(),
+    removed: vi.fn(),
+}));
+vi.mock('node:fs', () => ({
+    readFileSync: vi.fn((file) => {
+        if (!state.files.has(String(file))) throw new Error(`Unexpected fixture read: ${file}`);
+        return state.files.get(String(file));
+    }),
+    rmSync: state.removed,
+}));
+
+const root = resolve(import.meta.dirname, '..');
+const artifact = 'vendor/npm/package.tgz';
+const load = (name) => import(`../scripts/${name}.mjs`);
+const manifest = (value) => state.files.set(resolve(root, 'package.json'), JSON.stringify(value));
+
+beforeEach(() => {
+    vi.resetModules();
+    vi.clearAllMocks();
+    state.files.clear();
+});
+
+describe('production build and validation tools', () => {
+    it('cleans obsolete build outputs from the owning package', async () => {
+        await load('clean-dist');
+        expect(state.removed).toHaveBeenCalledWith(resolve(root, 'dist'), {
+            recursive: true,
+            force: true,
+        });
+    });
+
+    it('verifies registered artifact bytes and accepts a registry-only release', async () => {
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+        try {
+            manifest({ name: 'fixture', dependencies: { package: '^1.0.0' } });
+            await load('check-package-artifacts');
+            expect(log).toHaveBeenLastCalledWith('Verified 0 local artifacts for fixture.');
+            vi.resetModules();
+            const contents = 'sealed package bytes';
+            manifest({ name: 'fixture', dependencies: { package: `file:${artifact}` } });
+            state.files.set(resolve(root, artifact), contents);
+            state.files.set(
+                resolve(root, 'vendor/npm/manifest.json'),
+                JSON.stringify({ [artifact]: createHash('sha256').update(contents).digest('hex') }),
+            );
+            await load('check-package-artifacts');
+            expect(log).toHaveBeenLastCalledWith('Verified 1 local artifacts for fixture.');
+        } finally {
+            log.mockRestore();
+        }
+    });
+
+    it.each(['unmanaged', 'changed', 'stale', 'release'])(
+        'rejects %s local artifact states',
+        async (condition) => {
+            manifest({ name: 'fixture', dependencies: { package: `file:${artifact}` } });
+            state.files.set(resolve(root, artifact), 'changed bytes');
+            state.files.set(
+                resolve(root, 'vendor/npm/manifest.json'),
+                JSON.stringify({ [artifact]: 'invalid hash' }),
+            );
+            if (condition === 'unmanaged') {
+                manifest({ dependencies: { package: 'file:outside/package.tgz' } });
+            }
+            if (condition === 'stale') {
+                const hash = createHash('sha256').update('changed bytes').digest('hex');
+                state.files.set(
+                    resolve(root, 'vendor/npm/manifest.json'),
+                    JSON.stringify({ [artifact]: hash, 'vendor/npm/stale.tgz': hash }),
+                );
+            }
+            const original = process.argv;
+            if (condition === 'release') process.argv = [...original, '--release'];
+            try {
+                await expect(load('check-package-artifacts')).rejects.toThrow();
+            } finally {
+                process.argv = original;
+            }
+        },
+    );
+
+    it('rejects local release lock resolutions while allowing a registry-only lock', async () => {
+        const original = process.argv;
+        manifest({ name: 'fixture', dependencies: {} });
+        process.argv = [...original, '--release'];
+        try {
+            state.files.set(
+                resolve(root, '../../../yarn.lock'),
+                'package:\n  resolution: "fixture@npm:package/-/package-1.0.0.tgz"',
+            );
+            await load('check-package-artifacts');
+            vi.resetModules();
+            state.files.set(
+                resolve(root, '../../../yarn.lock'),
+                'package:\n  resolution: "fixture@file:vendor/npm/package.tgz"',
+            );
+            await expect(load('check-package-artifacts')).rejects.toThrow(
+                'Release lockfile must resolve registry artifacts',
+            );
+        } finally {
+            process.argv = original;
+        }
+    });
+});

@@ -1,0 +1,226 @@
+{
+    "name": "@signalsafe/simulator-editor-react",
+    "version": "0.1.6",
+    "description": "Controlled React authoring workspace and panels for SignalSafe simulator data.",
+    "homepage": "https://signalsafesoftware.github.io/simulator-editor-react/",
+    "bugs": {
+        "url": "https://github.com/SignalSafeSoftware/simulator-editor-react/issues"
+    },
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/SignalSafeSoftware/simulator-editor-react.git"
+    },
+    "files": [
+        "dist",
+        "styles.css",
+        "README.md",
+        "LICENSE",
+        "CHANGELOG.md",
+        "docs",
+        "!docs/examples"
+    ],
+    "type": "module",
+    "sideEffects": [
+        "*.css",
+        "**/*.css"
+    ],
+    "exports": {
+        "./SimulatorDateTimeField": {
+            "types": "./dist/fields/SimulatorDateTimeField.d.ts",
+            "import": "./dist/fields/SimulatorDateTimeField.js",
+            "default": "./dist/fields/SimulatorDateTimeField.js"
+        },
+        "./simulatorConversationAdapter": {
+            "types": "./dist/conversations/simulatorConversationAdapter.d.ts",
+            "import": "./dist/conversations/simulatorConversationAdapter.js",
+            "default": "./dist/conversations/simulatorConversationAdapter.js"
+        },
+        "./contactModel": {
+            "types": "./dist/contacts/contactModel.d.ts",
+            "import": "./dist/contacts/contactModel.js",
+            "default": "./dist/contacts/contactModel.js"
+        },
+        "./SimulatorAdditionalContentEditor": {
+            "types": "./dist/shell/SimulatorAdditionalContentEditor.d.ts",
+            "import": "./dist/shell/SimulatorAdditionalContentEditor.js",
+            "default": "./dist/shell/SimulatorAdditionalContentEditor.js"
+        },
+        "./SimulatorEditorPanel": {
+            "types": "./dist/fields/SimulatorEditorPanel.d.ts",
+            "import": "./dist/fields/SimulatorEditorPanel.js",
+            "default": "./dist/fields/SimulatorEditorPanel.js"
+        },
+        "./SimulatorConversationsEditor": {
+            "types": "./dist/conversations/SimulatorConversationsEditor.d.ts",
+            "import": "./dist/conversations/SimulatorConversationsEditor.js",
+            "default": "./dist/conversations/SimulatorConversationsEditor.js"
+        },
+        "./parseConversations": {
+            "types": "./dist/conversations/parseConversations.d.ts",
+            "import": "./dist/conversations/parseConversations.js",
+            "default": "./dist/conversations/parseConversations.js"
+        },
+        "./simulatorEmailContent": {
+            "types": "./dist/email/simulatorEmailContent.d.ts",
+            "import": "./dist/email/simulatorEmailContent.js",
+            "default": "./dist/email/simulatorEmailContent.js"
+        },
+        "./SimulatorContactNumbers": {
+            "types": "./dist/conversations/SimulatorContactNumbers.d.ts",
+            "import": "./dist/conversations/SimulatorContactNumbers.js",
+            "default": "./dist/conversations/SimulatorContactNumbers.js"
+        },
+        "./editorTypes": {
+            "types": "./dist/contracts/editorTypes.d.ts",
+            "import": "./dist/contracts/editorTypes.js",
+            "default": "./dist/contracts/editorTypes.js"
+        },
+        "./SimulatorStartingScreen": {
+            "types": "./dist/starting-position/SimulatorStartingScreen.d.ts",
+            "import": "./dist/starting-position/SimulatorStartingScreen.js",
+            "default": "./dist/starting-position/SimulatorStartingScreen.js"
+        },
+        "./simulatorRowLabel": {
+            "types": "./dist/collections/simulatorRowLabel.d.ts",
+            "import": "./dist/collections/simulatorRowLabel.js",
+            "default": "./dist/collections/simulatorRowLabel.js"
+        },
+        "./SimulatorSectionEditor": {
+            "types": "./dist/shell/SimulatorSectionEditor.d.ts",
+            "import": "./dist/shell/SimulatorSectionEditor.js",
+            "default": "./dist/shell/SimulatorSectionEditor.js"
+        },
+        "./simulatorEmailFolders": {
+            "types": "./dist/email/simulatorEmailFolders.d.ts",
+            "import": "./dist/email/simulatorEmailFolders.js",
+            "default": "./dist/email/simulatorEmailFolders.js"
+        },
+        "./SimulatorContactEndpointsEditor": {
+            "types": "./dist/contacts/SimulatorContactEndpointsEditor.d.ts",
+            "import": "./dist/contacts/SimulatorContactEndpointsEditor.js",
+            "default": "./dist/contacts/SimulatorContactEndpointsEditor.js"
+        },
+        "./SimulatorContactContentEditor": {
+            "types": "./dist/contacts/SimulatorContactContentEditor.d.ts",
+            "import": "./dist/contacts/SimulatorContactContentEditor.js",
+            "default": "./dist/contacts/SimulatorContactContentEditor.js"
+        },
+        "./SimulatorEmailContentEditor": {
+            "types": "./dist/email/SimulatorEmailContentEditor.d.ts",
+            "import": "./dist/email/SimulatorEmailContentEditor.js",
+            "default": "./dist/email/SimulatorEmailContentEditor.js"
+        },
+        "./emailBody": {
+            "types": "./dist/email/emailBody.d.ts",
+            "import": "./dist/email/emailBody.js",
+            "default": "./dist/email/emailBody.js"
+        },
+        "./SimulatorEditor": {
+            "types": "./dist/shell/SimulatorEditor.d.ts",
+            "import": "./dist/shell/SimulatorEditor.js",
+            "default": "./dist/shell/SimulatorEditor.js"
+        },
+        "./SimulatorRecordList": {
+            "types": "./dist/collections/SimulatorRecordList.d.ts",
+            "import": "./dist/collections/SimulatorRecordList.js",
+            "default": "./dist/collections/SimulatorRecordList.js"
+        },
+        "./SimulatorHomeContentEditor": {
+            "types": "./dist/home/SimulatorHomeContentEditor.d.ts",
+            "import": "./dist/home/SimulatorHomeContentEditor.js",
+            "default": "./dist/home/SimulatorHomeContentEditor.js"
+        },
+        "./SimulatorContactsEditor": {
+            "types": "./dist/contacts/SimulatorContactsEditor.d.ts",
+            "import": "./dist/contacts/SimulatorContactsEditor.js",
+            "default": "./dist/contacts/SimulatorContactsEditor.js"
+        },
+        "./SimulatorMessageList": {
+            "types": "./dist/conversations/SimulatorMessageList.d.ts",
+            "import": "./dist/conversations/SimulatorMessageList.js",
+            "default": "./dist/conversations/SimulatorMessageList.js"
+        },
+        "./SimulatorConversationEditor": {
+            "types": "./dist/conversations/SimulatorConversationEditor.d.ts",
+            "import": "./dist/conversations/SimulatorConversationEditor.js",
+            "default": "./dist/conversations/SimulatorConversationEditor.js"
+        },
+        "./SimulatorContentFields": {
+            "types": "./dist/fields/SimulatorContentFields.d.ts",
+            "import": "./dist/fields/SimulatorContentFields.js",
+            "default": "./dist/fields/SimulatorContentFields.js"
+        },
+        "./styles.css": "./styles.css",
+        "./activityDates": {
+            "types": "./dist/fields/activityDates.d.ts",
+            "import": "./dist/fields/activityDates.js",
+            "default": "./dist/fields/activityDates.js"
+        },
+        "./simulatorHomeContent": {
+            "types": "./dist/home/simulatorHomeContent.d.ts",
+            "import": "./dist/home/simulatorHomeContent.js",
+            "default": "./dist/home/simulatorHomeContent.js"
+        },
+        "./simulatorRegionalOptions": {
+            "types": "./dist/home/settings/simulatorRegionalOptions.d.ts",
+            "import": "./dist/home/settings/simulatorRegionalOptions.js",
+            "default": "./dist/home/settings/simulatorRegionalOptions.js"
+        }
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "scripts": {
+        "build": "node scripts/clean-dist.mjs && tsc -p tsconfig.build.json",
+        "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
+        "lint": "npm run check:modules && oxlint src tests --deny-warnings",
+        "check:modules": "node ../../../scripts/check-module-boundaries.mjs",
+        "test": "vitest run",
+        "test:coverage": "vitest run --coverage && npm run test:coverage:configuration",
+        "test:coverage:configuration": "node --test --experimental-test-coverage --test-coverage-include=vitest.config.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=lcov --test-reporter-destination=coverage/configuration.lcov tests/vitestConfiguration.node.test.mjs",
+        "format": "oxfmt src tests scripts vitest.config.ts",
+        "format:check": "oxfmt --check src tests scripts vitest.config.ts",
+        "smoke:package": "node scripts/smoke-package.mjs",
+        "prepublishOnly": "node scripts/check-release.mjs && npm run typecheck && npm run lint && npm test && npm run build"
+    },
+    "dependencies": {
+        "lucide-react": "^1.49.0",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@popperjs/core": "2.11.8",
+        "@signalsafe/simulator-core": "0.7.4",
+        "@signalsafe/simulator-react": "0.22.4",
+        "@signalsafe/simulator-theme-bootstrap": "0.13.7",
+        "@signalsafe/tree-spec-editor-theme-bootstrap": "0.3.21",
+        "@testing-library/dom": "^10.4.2",
+        "@testing-library/jest-dom": "^8.0.0",
+        "@testing-library/react": "^16.0.0",
+        "@types/node": "26.6.12",
+        "@types/react": "19.3.4",
+        "@types/react-dom": "19.3.0",
+        "@vitest/coverage-v8": "5.1.2",
+        "bootstrap": "5.3.9",
+        "jsdom": "31.3.0",
+        "oxfmt": "0.83.0",
+        "oxlint": "1.98.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "typescript": "7.0.2",
+        "vite": "^8.4.4",
+        "vitest": "5.1.2"
+    },
+    "peerDependencies": {
+        "@signalsafe/simulator-core": "^0.7.4",
+        "@signalsafe/simulator-react": "^0.22.4",
+        "@signalsafe/simulator-theme-bootstrap": "^0.13.6",
+        "@signalsafe/tree-spec-editor-theme-bootstrap": "^0.3.9",
+        "bootstrap": "^5.3.0",
+        "react": "^18.0.0 || ^19.3.1",
+        "react-dom": "^18.0.0 || ^19.3.1"
+    },
+    "engines": {
+        "node": ">=24"
+    }
+}
