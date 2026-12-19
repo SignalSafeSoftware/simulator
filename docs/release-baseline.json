@@ -1,0 +1,27 @@
+{
+  "simulator-core": {
+    "version": "0.7.4",
+    "sha256": "3d9bdcc45afd4b56a5f4509b0f11254042200c61b6be1845a1e125811ebaae7a",
+    "gitHead": "b570fd4de398088ce3a4a14489793e2660981686"
+  },
+  "simulator-device": {
+    "version": "0.22.3",
+    "sha256": "d100250723b448e3ca837920fda9f9d0d21637379a00db712e4be88587be3c0d",
+    "gitHead": "229d950aab44167b8dd0d56937ff22463ba4c84f"
+  },
+  "simulator-editor-react": {
+    "version": "0.1.6",
+    "sha256": "e74b12bf00bc513ec9f968676c552016c017d31f0ed37311ac008dd309b3b1ec",
+    "gitHead": "52264dfc2f816aecac8ddf6abf03a071d7f8d2ae"
+  },
+  "simulator-react": {
+    "version": "0.22.4",
+    "sha256": "5a7cd1226a893f6f36e680b54c08abc263d939c17b9ed108b8f6e95d16e8fc88",
+    "gitHead": "6607102ead1d8631e30ce27d7b96bf5187decc4f"
+  },
+  "simulator-theme-bootstrap": {
+    "version": "0.13.7",
+    "sha256": "c5d6aa834053ea7a325d36e2654b3873cd9d9a132285e3122197b3e1a35afeef",
+    "gitHead": "5a02965fa9a41667ea048f0a015714a95d33428d"
+  }
+}
