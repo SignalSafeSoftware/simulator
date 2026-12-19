@@ -7,7 +7,7 @@ This repository groups related packages for coordinated changes and verification
 | [@signalsafe/simulator-core](packages/core/) | 0.7.4 | yarn@4.19.0 | [`2c5a6449`](https://github.com/SignalSafeSoftware/simulator-core/commit/2c5a6449fc5c55ac6a0586e4cbfb74464af824a8) |
 | [@signalsafe/simulator-device](packages/device/react/) | 0.22.3 | yarn@4.19.0 | [`55bf39ec`](https://github.com/SignalSafeSoftware/simulator-device/commit/55bf39ec6e0647d1d5ee871ed0c58a97f75c8668) |
 | [@signalsafe/simulator-editor-react](packages/editor/react/) | 0.1.6 | npm (CI 11.21.2) | [`f2dbca7b`](https://github.com/SignalSafeSoftware/simulator-editor-react/commit/f2dbca7beed3fd34febc18eafb019cfe8da05658) |
-| [@signalsafe/simulator-react](packages/react/) | 0.22.4 | yarn@4.19.0 | [`2c78d652`](https://github.com/SignalSafeSoftware/simulator-react/commit/2c78d65260d32557cb874a077d44e18c939bf02f) |
+| [@signalsafe/simulator-react](packages/ui/react/) | 0.22.4 | yarn@4.19.0 | [`2c78d652`](https://github.com/SignalSafeSoftware/simulator-react/commit/2c78d65260d32557cb874a077d44e18c939bf02f) |
 | [@signalsafe/simulator-theme-bootstrap](packages/theme/bootstrap/) | 0.13.7 | npm (CI 11.21.2) | [`a07c7806`](https://github.com/SignalSafeSoftware/simulator-theme-bootstrap/commit/a07c78060d0c1f30c3beacf57e437fadc86e6d30) |
 
 The root workspace list defines the library directories. `node scripts/workspaces.mjs` resolves their stable package names for CI, coverage and consumer checks. Package selection and proposed tags use the npm name without its scope, independent of directory depth. Keep imports on published subpaths and avoid reaching into sibling source trees.

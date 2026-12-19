@@ -32,4 +32,4 @@ Saved call-history rows open the shared `PhoneHistoryDetail` from the default si
 
 Call-history banners use `simulator-react/views/phone/PhoneHistoryHeader`. Its shared locale keys own Call History and Call Details. Both scenario screens and PhoneMe adapters use this component; do not recreate host headers or duplicate their title strings.
 
-See the [family verification rules](../../AGENTS.md) for coverage, audit and publication gates.
+See the [family verification rules](../../../AGENTS.md) for coverage, audit and publication gates.

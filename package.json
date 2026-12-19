@@ -6,7 +6,7 @@
         "packages/core",
         "packages/device/react",
         "packages/editor/react",
-        "packages/react",
+        "packages/ui/react",
         "packages/theme/bootstrap"
     ],
     "scripts": {

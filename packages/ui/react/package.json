@@ -656,7 +656,7 @@
         "test:coverage": "npm test -- --coverage && node --test --experimental-test-coverage --test-coverage-include=vitest.config.ts --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=lcov --test-reporter-destination=coverage/configuration.lcov tests/configuration-contract.mjs",
         "format": "oxfmt src tests scripts type-tests vitest.config.ts",
         "format:check": "oxfmt --check src tests scripts type-tests vitest.config.ts",
-        "check:modules": "node ../../scripts/check-module-boundaries.mjs",
+        "check:modules": "node ../../../scripts/check-module-boundaries.mjs",
         "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
         "check:artifacts": "node scripts/check-package-artifacts.mjs",
         "check:release": "node scripts/check-package-artifacts.mjs --release",

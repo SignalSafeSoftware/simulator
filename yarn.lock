@@ -607,9 +607,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@signalsafe/simulator-react@npm:0.22.4, @signalsafe/simulator-react@workspace:packages/react":
+"@signalsafe/simulator-react@npm:0.22.4, @signalsafe/simulator-react@workspace:packages/ui/react":
   version: 0.0.0-use.local
-  resolution: "@signalsafe/simulator-react@workspace:packages/react"
+  resolution: "@signalsafe/simulator-react@workspace:packages/ui/react"
   dependencies:
     "@signalsafe/simulator-core": "npm:0.7.4"
     "@signalsafe/simulator-theme-bootstrap": "npm:0.13.7"

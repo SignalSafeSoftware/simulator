@@ -10,7 +10,7 @@ import {
     runExampleChecks,
 } from './smoke-package-checks.mjs';
 
-import { fixNodeEsmRelativeImports } from '../../../scripts/node-esm.mjs';
+import { fixNodeEsmRelativeImports } from '../../../../scripts/node-esm.mjs';
 
 export function runStandaloneBuild(root, npmCmd) {
     const buildConfigPath = path.join(root, 'tsconfig.build.json');

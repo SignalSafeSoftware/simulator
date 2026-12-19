@@ -7,7 +7,7 @@ const state = vi.hoisted(() => ({
     removed: vi.fn(),
     normalize: vi.fn(),
 }));
-vi.mock('../../../scripts/node-esm.mjs', () => ({ fixNodeEsmRelativeImports: state.normalize }));
+vi.mock('../../../../scripts/node-esm.mjs', () => ({ fixNodeEsmRelativeImports: state.normalize }));
 vi.mock('node:fs', () => ({
     readFileSync: vi.fn((file) => {
         if (!state.files.has(String(file))) throw new Error(`Unexpected fixture read: ${file}`);
