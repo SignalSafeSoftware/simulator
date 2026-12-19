@@ -1,4 +1,4 @@
-import { useMemo, useId, type FormEventHandler, type ReactNode } from 'react';
+import { useMemo, useId, type ComponentProps, type ReactNode } from 'react';
 import { ContactIdentityCard } from '../../ui/contacts/ContactIdentityCard.js';
 import { AppSecondaryNav } from '../../apps/shared/AppSecondaryNav.js';
 import { useScreenActionMenu } from '../../contract/screenActionMenu.js';
@@ -10,7 +10,7 @@ interface ContactEditorBase {
     notice?: ReactNode;
     defaultName?: string;
     defaultEmail?: string;
-    onSubmit: FormEventHandler<HTMLFormElement>;
+    onSubmit: NonNullable<ComponentProps<'form'>['onSubmit']>;
     onCancel: () => void;
     saving?: boolean;
     saveDisabled?: boolean;

@@ -4,7 +4,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-    fixNodeEsmRelativeImports,
     packageCommand,
     resolveImportSpecifier,
     runSmokePackage,
@@ -55,24 +54,6 @@ describe('standalone package tooling', () => {
         expect(resolveImportSpecifier('owner', './feature')).toBe('owner/feature');
         expect(resolveImportSpecifier('owner', 'feature')).toBe('owner/feature');
     });
-    it('normalizes only resolvable extensionless relative ESM imports', () => {
-        const root = fixture();
-        fixNodeEsmRelativeImports(path.join(root, 'absent'));
-        fs.mkdirSync(path.join(root, 'folder'));
-        fs.writeFileSync(path.join(root, 'folder/index.js'), 'export {};');
-        fs.writeFileSync(path.join(root, 'value.js'), 'export {};');
-        fs.writeFileSync(path.join(root, 'ignored.txt'), 'private');
-        fs.writeFileSync(path.join(root, 'types.d.ts'), "export * from './value';");
-        const input =
-            "export * from './folder';\nimport './value';\nimport './value.js';\nimport './absent';\nexport * from 'external';";
-        fs.writeFileSync(path.join(root, 'index.js'), input);
-        fixNodeEsmRelativeImports(root);
-        expect(fs.readFileSync(path.join(root, 'index.js'), 'utf8')).toBe(
-            input.replace("'./folder'", "'./folder/index.js'").replace("'./value'", "'./value.js'"),
-        );
-        expect(fs.readFileSync(path.join(root, 'types.d.ts'), 'utf8')).toContain("'./value.js'");
-        fixNodeEsmRelativeImports(root);
-    });
     it('builds isolated declarations, invokes optional normalization and cleans temporary config on failure', () => {
         const root = fixture();
         execute.mockImplementation(respond);
@@ -98,7 +79,12 @@ describe('standalone package tooling', () => {
             expect.any(Object),
         );
         fs.unlinkSync(path.join(root, 'scripts/fix-node-esm-relative-imports.ts'));
+        fs.mkdirSync(path.join(root, 'dist'));
+        fs.writeFileSync(path.join(root, 'dist/value.js'), "import './value';");
         runStandaloneBuild(root, 'npm');
+        expect(fs.readFileSync(path.join(root, 'dist/value.js'), 'utf8')).toBe(
+            "import './value.js';",
+        );
         expect(fs.existsSync(path.join(root, '.smoke-tsconfig.build.json'))).toBe(false);
         execute.mockImplementation(() => {
             throw new Error('compiler failed');

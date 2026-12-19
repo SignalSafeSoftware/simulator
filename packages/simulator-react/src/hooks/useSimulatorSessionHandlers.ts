@@ -10,7 +10,7 @@ import { SimulatorApp } from '@signalsafe/simulator-core/simulatorApp';
  * Session action handlers for SimulatorWithSession (navigation, events, render context).
  */
 
-import { useCallback, useMemo, type MutableRefObject, type ReactNode } from 'react';
+import { useCallback, useMemo, type RefObject, type ReactNode } from 'react';
 import { SimulatorActions } from '../actions/simulatorActions.js';
 import type { HostSimulatorEventHandler } from '../contract/hostContractTypes.js';
 import {
@@ -39,7 +39,7 @@ export interface UseSimulatorSessionHandlersOptions {
     dispatch: (action: SimulatorDispatchAction) => void;
     onSimulatorEvent?: HostSimulatorEventHandler;
     initialContactsSearch?: string;
-    stateRef: MutableRefObject<SimulatorSessionState>;
+    stateRef: RefObject<SimulatorSessionState>;
     renderChoice?: (choice: SimulatorChoiceRenderProps) => ReactNode;
     renderFeedback?: (feedback: SimulatorFeedbackRenderProps) => ReactNode;
     renderIncomingCallExtra?: (props: SimulatorPhoneIncomingCallExtraRenderProps) => ReactNode;

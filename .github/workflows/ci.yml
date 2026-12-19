@@ -27,7 +27,7 @@ jobs:
       - name: Verify selection, dependency boundaries and release order
         run: |
           mkdir -p coverage
-          node --experimental-test-coverage --test-coverage-include=scripts/plan.mjs --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=lcov --test-reporter-destination=coverage/plan.lcov --test scripts/plan.test.mjs
+          node --experimental-test-coverage --test-coverage-include=scripts/plan.mjs --test-coverage-include=scripts/node-esm.mjs --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=lcov --test-reporter-destination=coverage/plan.lcov --test scripts/plan.test.mjs tests/node-esm.test.mjs
           node scripts/plan.mjs release | tee coverage/release-plan.json
           git rev-parse HEAD > coverage/revision.txt
           test "$(cat coverage/revision.txt)" = "$GITHUB_SHA"

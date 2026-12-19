@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
     SimulatorDispatchActionType,
     type SimulatorDispatchAction,
@@ -23,7 +23,7 @@ export function useSimulatorKeyboardShortcuts({
 }: Readonly<{
     enabled: boolean;
     dispatch: (action: SimulatorDispatchAction) => void;
-    stateRef: MutableRefObject<SimulatorSessionState>;
+    stateRef: RefObject<SimulatorSessionState>;
 }>) {
     const [shortcutsHelpOpen, setShortcutsHelpOpen] = useState(false);
     const shortcutsHelpOpenRef = useRef(shortcutsHelpOpen);

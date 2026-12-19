@@ -3,7 +3,7 @@ import { type SimulatorDispatchAction } from '../state/simulatorDispatchActions.
  * Developer tools state, keyboard shortcuts, and clipboard export for SimulatorWithSession.
  */
 
-import { useCallback, useEffect, useMemo, useState, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
 import {
     reconcileVisibleDeveloperSections,
     resolveSimulatorDeveloperTools,
@@ -22,7 +22,7 @@ import { DEVELOPER_TOOLBAR_SECTIONS } from './toolbarConfig.js';
 export interface UseSimulatorDeveloperControlsOptions {
     state: SimulatorSessionState;
     dispatch: (action: SimulatorDispatchAction) => void;
-    stateRef: MutableRefObject<SimulatorSessionState>;
+    stateRef: RefObject<SimulatorSessionState>;
     developerTools?: SimulatorDeveloperTools;
 }
 

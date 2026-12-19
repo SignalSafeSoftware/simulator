@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export function fixNodeEsmRelativeImports(targetDir) {
-    if (!fs.lstatSync(targetDir, { throwIfNoEntry: false })?.isDirectory()) {
+export function fixNodeEsmRelativeImports(targetDir, { allowMissing = false } = {}) {
+    const directory = fs.lstatSync(targetDir, { throwIfNoEntry: false });
+    if (!directory && allowMissing) return;
+    if (!directory?.isDirectory()) {
         throw new Error('Expected a real dist directory');
     }
 

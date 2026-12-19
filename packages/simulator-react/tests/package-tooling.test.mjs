@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fixNodeEsmRelativeImports } from '../scripts/node-esm.mjs';
 import {
     packageCommand,
     runSmokePackage,
@@ -57,35 +56,6 @@ describe('standalone package tooling', () => {
         expect(resolveImportSpecifier('owner', '')).toBe('owner');
         expect(resolveImportSpecifier('owner', './feature')).toBe('owner/feature');
         expect(resolveImportSpecifier('owner', 'feature')).toBe('owner/feature');
-    });
-    it('normalizes only resolvable extensionless relative ESM imports', () => {
-        const root = fixture();
-        expect(() => fixNodeEsmRelativeImports(path.join(root, 'absent'))).toThrow('real dist');
-        const external = fixture();
-        fs.writeFileSync(path.join(external, 'other.js'), "import './value';");
-        fs.writeFileSync(path.join(external, 'value.js'), '');
-        fs.symlinkSync(external, path.join(root, 'link'), 'dir');
-        expect(() => fixNodeEsmRelativeImports(path.join(root, 'link'))).toThrow('real dist');
-        fs.symlinkSync(path.join(external, 'other.js'), path.join(root, 'link.js'));
-        fs.mkdirSync(path.join(root, 'folder'));
-        fs.writeFileSync(path.join(root, 'folder/index.js'), 'export {};');
-        fs.writeFileSync(path.join(root, 'value.js'), 'export {};');
-        fs.writeFileSync(path.join(root, 'folder/nested.d.ts'), 'export * from "../value";');
-        fs.writeFileSync(path.join(root, 'ignored.txt'), 'private');
-        fs.writeFileSync(path.join(root, 'types.d.ts'), "export * from './value';");
-        const input =
-            "export * from './folder';\nimport './value';\nimport './value.js';\nimport './absent';\nexport * from 'external';";
-        fs.writeFileSync(path.join(root, 'index.js'), input);
-        fixNodeEsmRelativeImports(root);
-        expect(fs.readFileSync(path.join(root, 'folder/nested.d.ts'), 'utf8')).toBe(
-            'export * from "../value.js";',
-        );
-        expect(fs.readFileSync(path.join(external, 'other.js'), 'utf8')).toBe("import './value';");
-        expect(fs.readFileSync(path.join(root, 'index.js'), 'utf8')).toBe(
-            input.replace("'./folder'", "'./folder/index.js'").replace("'./value'", "'./value.js'"),
-        );
-        expect(fs.readFileSync(path.join(root, 'types.d.ts'), 'utf8')).toContain("'./value.js'");
-        fixNodeEsmRelativeImports(root);
     });
     it('builds isolated declarations, normalizes dist and cleans temporary config on failure', () => {
         const root = fixture();
