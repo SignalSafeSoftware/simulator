@@ -1,0 +1,180 @@
+/**
+ * Bottom navigation: package device nav + in-frame shell nav + local nav segments.
+ */
+
+.simulator-device-nav {
+    flex: 0 0 auto;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid var(--simulator-nav-border-color);
+    background: var(--simulator-nav-bg);
+    padding: var(--simulator-nav-padding);
+}
+
+.simulator-device-nav__list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}
+
+.simulator-device-nav__item {
+    min-width: 0;
+}
+
+.simulator-device-nav__button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--simulator-nav-button-gap);
+    width: 100%;
+    min-width: 0;
+    min-height: var(--simulator-nav-button-min-height);
+    padding: var(--simulator-nav-button-padding);
+    border: 0;
+    border-right: 1px solid var(--simulator-nav-button-border-color);
+    border-radius: var(--simulator-nav-button-radius);
+    cursor: pointer;
+    font-size: var(--simulator-nav-button-font-size);
+    font-weight: var(--simulator-nav-button-font-weight);
+    line-height: 1.2;
+    text-align: center;
+}
+
+.simulator-device-nav__item:last-child .simulator-device-nav__button {
+    border-right: 0;
+}
+
+.simulator-device-nav__button--inactive {
+    color: var(--simulator-nav-color);
+    background: var(--simulator-nav-bg);
+}
+
+.simulator-device-nav__button--active {
+    background: var(--simulator-nav-active-bg);
+    color: var(--simulator-nav-active-color);
+    font-weight: var(--simulator-nav-active-font-weight);
+}
+
+.simulator-device-nav__icon {
+    font-size: var(--simulator-nav-icon-font-size);
+    line-height: 1;
+}
+
+.simulator-device-nav__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+.simulator-shell__nav {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    flex: 0 0 auto;
+    flex-shrink: 0;
+    width: 100%;
+    margin-top: auto;
+    border-top: 1px solid var(--simulator-border-strong);
+    background: var(--simulator-nav-bg);
+}
+
+.simulator-shell__nav-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.125rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.25rem;
+    border: 0;
+    border-right: 1px solid var(--simulator-border);
+    border-radius: var(--simulator-nav-button-radius);
+    background: var(--simulator-nav-bg);
+    color: var(--simulator-nav-color);
+    cursor: pointer;
+    font-size: clamp(0.625rem, 2.5vw, 0.75rem);
+    line-height: 1.2;
+    text-align: center;
+}
+
+.simulator-shell__nav-tab:last-child {
+    border-right: 0;
+}
+
+.simulator-shell__nav-tab--border-end {
+    border-right: 1px solid var(--simulator-border);
+}
+
+.simulator-shell__nav-tab--inactive {
+    color: var(--simulator-nav-color);
+    background: var(--simulator-nav-bg);
+}
+
+.simulator-shell__nav-tab--active {
+    background: var(--simulator-nav-active-bg);
+    color: var(--simulator-nav-active-color);
+    font-weight: 600;
+}
+
+.simulator-shell__nav-tab--active .simulator-opacity--90 {
+    opacity: 1;
+}
+
+.simulator-local-nav {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    flex-shrink: 0;
+    border-top: 1px solid var(--simulator-border-strong);
+    background: var(--simulator-nav-bg);
+}
+
+.simulator-local-nav__segment {
+    min-height: 2.75rem;
+    padding: 0.375rem 0.25rem;
+    border: 0;
+    border-right: 1px solid var(--simulator-border);
+    background: var(--simulator-nav-bg);
+    color: var(--simulator-nav-color);
+    cursor: pointer;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.simulator-local-nav__segment:last-child {
+    border-right: 0;
+}
+
+.simulator-local-nav__segment--inactive {
+    color: var(--simulator-nav-color);
+}
+
+.simulator-local-nav__segment--active {
+    background: var(--simulator-nav-active-bg);
+    color: var(--simulator-nav-active-color);
+    font-weight: 600;
+    border-bottom: 0;
+}
+
+@media (min-resolution: 1.25dppx), (min-width: 0) {
+    .simulator-shell__nav-tab,
+    .simulator-local-nav__segment {
+        min-height: 2.75rem;
+    }
+}
+
+/* Explains why a nav action is unavailable without clipping the nav buttons. */
+.simulator-root .simulator-device-nav > .simulator-action-reason {
+  padding: 0.25rem 0.75rem 0.5rem;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--simulator-muted);
+}

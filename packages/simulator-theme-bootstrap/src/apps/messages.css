@@ -1,0 +1,192 @@
+/**
+ * Messages thread list and thread detail bubbles/actions.
+ */
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-threads
+    .simulator-messages__thread-row {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 0.75rem;
+    row-gap: 0.25rem;
+    align-items: start;
+    width: 100%;
+    min-width: 0;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-threads
+    .simulator-messages__thread-row
+    > .simulator-avatar {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: start;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-threads
+    .simulator-messages__thread-row
+    > .simulator-min-w-0 {
+    display: contents;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-threads
+    .simulator-messages__thread-row
+    .simulator-messages__thread-title {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    font-weight: 700;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-threads
+    .simulator-messages__thread-row
+    .simulator-messages__thread-time {
+    grid-column: 3;
+    grid-row: 1;
+    white-space: nowrap;
+    color: var(--simulator-muted);
+    justify-self: end;
+    align-self: start;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-threads
+    .simulator-messages__thread-row
+    .simulator-messages__thread-preview {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    min-width: 0;
+    color: var(--simulator-muted);
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+}
+
+.simulator-shell__body .simulator-messages__message-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.simulator-shell__body .simulator-messages__message-timeline > li[data-message-direction] {
+    display: flex;
+    flex-direction: column;
+    max-width: 88%;
+}
+
+.simulator-shell__body .simulator-messages__message-timeline > li[data-message-direction='me'] {
+    align-self: flex-end;
+}
+
+.simulator-shell__body .simulator-messages__message-timeline > li[data-message-direction='them'] {
+    align-self: flex-start;
+}
+
+.simulator-shell__body .simulator-messages__message-timeline .simulator-messages__bubble {
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--simulator-border);
+    border-radius: 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-thread-detail
+    .simulator-messages__thread-detail
+    .simulator-screen__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-thread-detail
+    .simulator-messages__thread-detail
+    .simulator-screen__header
+    .simulator-avatar {
+    margin-inline: auto;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-thread-detail
+    .simulator-messages__thread-detail
+    .simulator-screen__header
+    > div {
+    width: 100%;
+    text-align: center;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-thread-detail
+    .simulator-messages__thread-detail
+    .simulator-list--plain {
+    width: 100%;
+    gap: 0.625rem;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-thread-detail
+    .simulator-messages__thread-detail
+    .simulator-spacing--mt-auto
+    .simulator-flex--row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    width: 100%;
+    flex-wrap: nowrap;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-thread-detail
+    .simulator-messages__thread-detail
+    .simulator-spacing--mt-auto
+    .simulator-flex--row
+    > * {
+    width: 100%;
+    min-width: 0;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-thread-detail
+    .simulator-messages__thread-detail
+    .simulator-spacing--mt-auto
+    .simulator-flex--row
+    .simulator-btn--block {
+    width: 100%;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-thread-detail
+    .simulator-messages__message-timeline
+    .simulator-messages__bubble--them {
+    background: var(--simulator-panel-bg, #f3f3f3);
+    border: 1px solid var(--simulator-border);
+    color: var(--simulator-text);
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-messages-thread-detail
+    .simulator-messages__message-timeline
+    .simulator-messages__bubble--me {
+    background: var(--bs-success-bg-subtle, #dff0d8);
+    border: 1px solid var(--simulator-success);
+    color: var(--simulator-text);
+}
+
+.simulator-root .simulator-messages__composer > p:not(.simulator-visually-hidden),
+.simulator-root .simulator-messages__thread-detail > p {
+  margin: 0;
+  padding: var(--simulator-phone-content-pad-x, 0.75rem);
+}
+.simulator-root .simulator-messages__inline-send {
+  min-height: var(--simulator-button-min-height);
+  padding: var(--simulator-button-padding);
+  border: 1px solid var(--simulator-accent);
+  border-radius: var(--simulator-button-radius);
+  background: var(--simulator-accent);
+  color: var(--simulator-phone-dialer-call-color);
+  font: inherit;
+}
+
+/* Conversation previews are visually limited; retain full text for accessibility. */
+.simulator-messages__thread-preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+}

@@ -1,0 +1,16 @@
+{
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        "noUnusedLocals": false,
+        "noUnusedParameters": false,
+        "paths": {
+            "@workspace-simulator-test-support/*": ["./support/*"],
+            "react": ["../node_modules/@types/react/index.d.ts"],
+            "react/jsx-runtime": ["../node_modules/@types/react/jsx-runtime.d.ts"],
+            "react-dom": ["../node_modules/@types/react-dom/index.d.ts"]
+        },
+        "types": ["node"]
+    },
+    "include": ["**/*.ts", "**/*.tsx"],
+    "exclude": ["node_modules"]
+}

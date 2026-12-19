@@ -1,0 +1,428 @@
+name: CI
+
+on:
+    push:
+        branches: [main, develop]
+        tags: ['v*']
+    pull_request:
+        branches: [main, develop]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+env:
+    PUBLISH_NODE_VERSION: '24'
+
+jobs:
+    checks:
+        timeout-minutes: 30
+        name: Checks (Node ${{ matrix.node-version }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                node-version: ['22', '24']
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: >-
+                  python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Enforce OIDC publication source policy
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --policy .github/publishing-policy.json
+                  --repository '${{ github.repository }}'
+            - name: Validate observed publisher configuration (snapshot only)
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}' --configuration-only
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: ${{ matrix.node-version }}
+
+            - name: Use reviewed npm advisory client
+              run: npm install --global --ignore-scripts npm@11.21.2
+
+            - name: Enable Yarn
+              run: corepack enable
+
+            - name: Install dependencies
+              run: yarn install --immutable --mode=skip-build
+
+            - name: Audit complete frozen dependency inventory
+              run: npm run audit:dependencies
+
+            - name: Lint
+              run: npm run lint
+
+            - name: Formatting
+              run: npm run format:check
+
+            - name: Module boundaries
+              run: npm run check:modules
+
+            - name: Import cycles
+              run: npm run check:cycles
+
+            - name: Duplicated code
+              run: npm run check:duplication
+
+            - name: Build
+              run: npm run build
+
+            - name: Typecheck
+              run: npm run typecheck
+
+    tests:
+        timeout-minutes: 30
+        name: Tests (Node ${{ matrix.node-version }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                node-version: ['22', '24']
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: ${{ matrix.node-version }}
+
+            - name: Enable Yarn
+              run: corepack enable
+
+            - name: Install dependencies
+              run: yarn install --immutable --mode=skip-build
+
+            - name: Build owned package artifacts
+              run: npm run build
+
+            - name: Test with coverage
+              run: npm run test:coverage
+
+            - name: Record the Node 24 coverage revision and digest
+              if: matrix.node-version == '24'
+              run: |
+                  test -s coverage/lcov.info
+                  test -s coverage/configuration.lcov
+                  git rev-parse HEAD > coverage/revision.txt
+                  sha256sum coverage/lcov.info coverage/configuration.lcov > coverage/lcov.sha256
+
+            - name: Upload coverage
+              if: matrix.node-version == '24'
+              uses: actions/upload-artifact@v7
+              with:
+                  name: coverage-node24-${{ github.sha }}
+                  if-no-files-found: error
+                  path: |
+                      coverage/lcov.info
+                      coverage/configuration.lcov
+                      coverage/revision.txt
+                      coverage/lcov.sha256
+
+    scan:
+        timeout-minutes: 30
+        name: SonarCloud scan
+        needs: [checks, tests]
+        if: ${{ !cancelled() }}
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            pull-requests: write
+        env:
+            SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+            ANALYSIS_ELIGIBLE: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+            SONAR_PR: ${{ github.event.pull_request.number }}
+            SONAR_BRANCH: ${{ startsWith(github.ref, 'refs/tags/') && github.event.repository.default_branch || github.head_ref || github.ref_name }}
+            DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        steps:
+            - name: Require trusted analysis access
+              run: |
+                  if [ "$ANALYSIS_ELIGIBLE" != 'true' ] || [ -z "$SONAR_TOKEN" ]; then
+                    echo "::error::Trusted exact-revision Sonar evidence is required before completion."
+                    exit 1
+                  fi
+
+            - name: Require checks and complete dependency audit
+              if: needs.checks.result != 'success' || needs.tests.result != 'success'
+              run: |
+                  echo "::error::Checks, full dependency audits and tests must succeed."
+                  exit 1
+
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: ${{ env.PUBLISH_NODE_VERSION }}
+
+            - name: Enable Yarn
+              run: corepack enable
+
+            - name: Install dependencies
+              run: yarn install --immutable --mode=skip-build
+
+            - name: Build owned package artifacts
+              run: npm run build
+
+            - name: Download coverage from the Node 24 tests
+              id: reports
+              continue-on-error: true
+              uses: actions/download-artifact@v8
+              with:
+                  name: coverage-node24-${{ github.sha }}
+                  path: ${{ runner.temp }}/verified-artifact-1
+                  skip-decompress: true
+
+            - name: Verify coverage report
+              run: |
+                  if [[ "${{ steps.reports.outcome }}" != success ]] ||
+                     ! python3 -m zipfile -e "$RUNNER_TEMP/verified-artifact-1/"* coverage ||
+                     [[ "$(cat coverage/revision.txt)" != "$GITHUB_SHA" ]] ||
+                     ! sha256sum coverage/lcov.info coverage/configuration.lcov | cmp - coverage/lcov.sha256; then
+                      echo "Coverage unavailable or invalid. Regenerating on Node 24."
+                      npm run test:coverage
+                  fi
+                  test -s coverage/configuration.lcov
+                  test -s coverage/lcov.info
+                  grep '^SF:src/' coverage/lcov.info
+
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: '3.12'
+
+            - name: Verify the shared completion policy with full branch coverage
+              env:
+                  COVERAGE_FILE: ${{ runner.temp }}/sonar-policy.coverage
+              run: |
+                  python3 -m venv "$RUNNER_TEMP/sonar-policy"
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage run --rcfile=/dev/null --branch --source=.codex/skills/sonar-code-audit/scripts --omit='*/test_verify_*.py' -m unittest discover -s .codex/skills/sonar-code-audit/scripts -p 'test_verify_*.py'
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage report --rcfile=/dev/null --fail-under=100
+                  "$RUNNER_TEMP/sonar-policy/bin/python" -m coverage xml --rcfile=/dev/null -o coverage/sonar-policy.xml
+
+            - name: Record the analyzed checkout
+              id: analyzed
+              run: echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+            - name: SonarCloud scan
+              id: sonar
+              uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+              with:
+                  args: -Dsonar.scm.revision=${{ steps.analyzed.outputs.revision }}
+
+            - name: Enforce complete code, dependency and coverage inventories
+              if: ${{ !cancelled() && steps.sonar.outcome != 'skipped' }}
+              run: |
+                  if [ -n "$SONAR_PR" ]; then
+                    python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project signalsafe-package-simulator-react --pull-request "$SONAR_PR" --default-branch "$DEFAULT_BRANCH" --revision "$(git rev-parse HEAD)"
+                  else
+                    python3 .codex/skills/sonar-code-audit/scripts/verify_sonar.py --project signalsafe-package-simulator-react --branch "$SONAR_BRANCH" --default-branch "$DEFAULT_BRANCH" --revision "$(git rev-parse HEAD)"
+                  fi
+
+            - name: Preserve completion evidence on success and failure
+              if: always()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: sonar-verification-${{ github.sha }}
+                  path: |
+                      sonar-verification.json
+                      coverage/
+                  if-no-files-found: error
+                  retention-days: 7
+
+            - name: Sonar PR comment
+              if: github.event_name == 'pull_request'
+              uses: actions/github-script@v9
+              with:
+                  script: |
+                      const body = `SonarCloud analysis for \`@signalsafe/simulator-react\` (\`signalsafe-package-simulator-react\`) completed with result \`${{ job.status }}\`.`;
+                      await github.rest.issues.createComment({
+                          owner: context.repo.owner,
+                          repo: context.repo.repo,
+                          issue_number: context.issue.number,
+                          body,
+                      });
+
+    smoke-package:
+        timeout-minutes: 30
+        name: Smoke package (Node ${{ matrix.node-version }})
+        needs: [checks, tests]
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                node-version: ['22', '24']
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: ${{ matrix.node-version }}
+
+            - name: Enable Yarn
+              run: corepack enable
+
+            - name: Install dependencies
+              run: yarn install --immutable --mode=skip-build
+
+            - name: Smoke-test packed artifact
+              run: npm run smoke:package
+
+    runtime-compatibility:
+        timeout-minutes: 30
+        name: Packed runtime (Node ${{ matrix.node-version }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                node-version: ['19.0.0', '19', '20', '21', '22', '23', '24']
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  path: package
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: '24'
+            - name: Build runtime artifacts
+              run: |
+                  corepack enable
+                  mkdir -p "$RUNNER_TEMP/runtime-artifacts"
+                  for directory in package; do
+                    (cd "$directory" && yarn install --immutable --mode=skip-build && npm run build && npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/runtime-artifacts")
+                  done
+                  # The consumer uses npm. Remove Node 24's Yarn shim before switching runtimes.
+                  corepack disable yarn
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: ${{ matrix.node-version }}
+            - name: Test isolated packed consumer
+              run: |
+                  mkdir -p "$RUNNER_TEMP/runtime-consumer"
+                  cp package/tests/runtime-compatibility.mjs "$RUNNER_TEMP/runtime-consumer/"
+                  node package/scripts/copy-runtime-artifacts.mjs
+                  cd "$RUNNER_TEMP/runtime-consumer"
+                  node "$GITHUB_WORKSPACE/package/scripts/prepare-runtime-consumer.mjs"
+                  npm install --engine-strict --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/runtime-artifacts/*.tgz react@18.3.1 react-dom@18.3.1
+                  node runtime-compatibility.mjs
+
+    publish:
+        timeout-minutes: 30
+        permissions:
+            contents: read
+            id-token: write
+        name: Publish
+        needs:
+            - checks
+            - tests
+            - scan
+            - smoke-package
+            - runtime-compatibility
+            - publishing-policy
+            - publishing-inventory
+        if:
+            (startsWith(github.ref, 'refs/tags/v') && needs.checks.result == 'success' && needs.tests.result == 'success'
+            && (needs.scan.result == 'success' || needs.scan.result == 'skipped')) && needs.publishing-policy.result == 'success'
+            && needs.publishing-inventory.result == 'success'
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: ${{ env.PUBLISH_NODE_VERSION }}
+
+            - name: Install npm with trusted publishing support
+              run: npm install --global npm@11.21.2 --ignore-scripts
+            - name: Enable Yarn
+              run: corepack enable
+
+            - name: Install dependencies
+              run: yarn install --immutable --mode=skip-build
+
+            - name: Verify artifact before publish
+              run: npm run check:release && npm run smoke:package
+
+            - name: Verify release tag matches package version
+              run: |
+                  node --input-type=module <<'NODE'
+                  import assert from 'node:assert/strict';
+                  import { readFileSync } from 'node:fs';
+                  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+                  assert.equal(process.env.GITHUB_REF, `refs/tags/v${pkg.version}`, 'Release tag must match package.json version');
+                  console.log(pkg.name, pkg.version, process.env.GITHUB_REF);
+                  NODE
+
+            - name: Publish to npm
+              run: npm publish --access public --ignore-scripts
+
+    publishing-policy:
+        name: OIDC publishing source policy
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        defaults:
+            run:
+                working-directory: ${{ github.workspace }}
+                shell: bash
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: >-
+                  python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Enforce OIDC publication source policy
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --policy .github/publishing-policy.json
+                  --repository '${{ github.repository }}'
+            - name: Validate observed publisher configuration (snapshot only)
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}' --configuration-only
+    publishing-inventory:
+        name: Fresh reviewed publisher inventory
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        defaults:
+            run:
+                working-directory: ${{ github.workspace }}
+                shell: bash
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+            - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+              with:
+                  python-version: '3.13'
+            - name: Install hash-pinned publication policy dependencies
+              working-directory: ${{ github.workspace }}
+              run: >-
+                  python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+            - name: Require fresh complete publisher inventory
+              working-directory: ${{ github.workspace }}
+              run:
+                  python .codex/skills/sonar-code-audit/scripts/verify_publishers.py --policy .github/publishing-policy.json
+                  --inventory .github/trusted-publishers.json --repository '${{ github.repository }}'
+        needs:
+            - publishing-policy
+            - checks
+            - scan
+            - tests
+        if:
+            "!cancelled() && needs.publishing-policy.result == 'success' && ((startsWith(github.ref, 'refs/tags/v')
+            && needs.checks.result == 'success' && needs.tests.result == 'success' && (needs.scan.result == 'success'
+            || needs.scan.result == 'skipped')))"

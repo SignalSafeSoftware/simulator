@@ -1,0 +1,17 @@
+node_modules
+dist/
+coverage/
+*.tgz
+.DS_Store
+
+/gallery-dist/
+
+
+# Verified development candidate artifacts
+!vendor/npm/*.tgz
+!docs/examples/local-apps/vendor/npm/*.tgz
+
+# Shared Python verification tooling
+__pycache__/
+
+.yarn/install-state.gz

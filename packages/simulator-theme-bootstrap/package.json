@@ -1,0 +1,77 @@
+{
+  "name": "@signalsafe/simulator-theme-bootstrap",
+  "version": "0.13.7",
+  "type": "module",
+  "description": "Bootstrap-token simulator theme for @signalsafe/simulator-device and @signalsafe/simulator-react semantic classes.",
+  "license": "MIT",
+  "sideEffects": [
+    "*.css",
+    "**/*.css"
+  ],
+  "exports": {
+    "./styles.css": "./styles.css",
+    "./appearance": {
+      "types": "./appearance.d.ts",
+      "import": "./appearance.js",
+      "default": "./appearance.js"
+    }
+  },
+  "files": [
+    "styles.css",
+    "appearance.js",
+    "appearance.d.ts",
+    "src/**/*.css",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "docs"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "smoke:package": "node scripts/smoke-package.mjs",
+    "publish:dry-run": "npm pack --dry-run",
+    "test": "node --test tests/*.test.mjs",
+    "test:coverage": "c8 --all --include=appearance.js --include=scripts/*.mjs --per-file --check-coverage --lines=100 --branches=100 --functions=100 --statements=100 --reporter=text --reporter=lcov node --test tests/*.test.mjs",
+    "test:layout": "node --test tests/email-layout.browser.mjs",
+    "audit:dependencies": "npm audit --package-lock-only --audit-level=info --include=dev --include=optional --include=peer --json"
+  },
+  "keywords": [
+    "simulator",
+    "theme",
+    "css",
+    "bootstrap",
+    "signalsafe"
+  ],
+  "devDependencies": {
+    "c8": "^12.0.0",
+    "playwright": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@signalsafe/simulator-react": "0.22.2",
+    "@signalsafe/simulator-device": "0.22.2",
+    "vite": "8.4.2",
+    "@signalsafe/simulator-core": "0.7.4"
+  },
+  "homepage": "https://signalsafesoftware.github.io/simulator-device/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SignalSafeSoftware/simulator-theme-bootstrap.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SignalSafeSoftware/simulator-theme-bootstrap/issues"
+  },
+  "overrides": {
+    "@signalsafe/simulator-core": "$@signalsafe/simulator-core",
+    "@signalsafe/simulator-react": "$@signalsafe/simulator-react",
+    "@signalsafe/simulator-device": "$@signalsafe/simulator-device",
+    "@signalsafe/simulator-theme-bootstrap": "0.13.5",
+    "c8": {
+      "test-exclude@8.0.0": {
+        "glob": "14.0.7",
+        "minimatch": "11.0.10"
+      }
+    }
+  }
+}

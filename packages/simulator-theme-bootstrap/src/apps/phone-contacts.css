@@ -1,0 +1,160 @@
+/**
+ * Phone > Contacts list rows (device-shell contacts screen).
+ * Overrides generic screen-chrome list-item grid so names/numbers are not squeezed
+ * into the avatar column. Clickable rows use full-width .simulator-list__item-button.
+ */
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts .simulator-phone__contact-list {
+    width: 100%;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-list--flush
+    > button.simulator-phone__contact-row,
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-list
+    > .simulator-list__item.simulator-phone__contact-row {
+    width: 100%;
+    min-width: 0;
+    padding: var(--simulator-contact-row-padding);
+    border: 0;
+    border-bottom: 1px solid var(--simulator-contact-row-border-color);
+    border-radius: var(--simulator-contact-row-radius);
+    background: var(--simulator-contact-row-bg);
+    box-sizing: border-box;
+    text-align: start;
+    cursor: pointer;
+    grid-template-columns: unset;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-list
+    > .simulator-list__item.simulator-phone__contact-row:has(> .simulator-list__item-button) {
+    display: block;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-list--flush
+    > button.simulator-phone__contact-row,
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-list
+    > .simulator-list__item.simulator-phone__contact-row:not(:has(> .simulator-list__item-button)) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-list
+    > .simulator-list__item.simulator-phone__contact-row
+    > .simulator-list__item-button,
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-list--flush
+    > button.simulator-phone__contact-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts .simulator-phone__contact-row-avatar {
+    flex: 0 0 auto;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 1.25rem;
+    line-height: 1;
+    border: 1px solid var(--simulator-border);
+    border-radius: var(--simulator-avatar-radius);
+    background: var(--simulator-avatar-bg);
+    color: var(--simulator-avatar-color);
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts .simulator-phone__contact-row-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-list__item-button
+    .simulator-phone__contact-row-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-phone__contact-row:has(.simulator-phone__contact-row-avatar)
+    .simulator-phone__contact-row-main {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.125rem;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts .simulator-phone__contact-row-name {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow-wrap: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts .simulator-phone__contact-row-number {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--simulator-muted);
+    font-size: 0.875rem;
+    line-height: 1.2;
+    overflow-wrap: normal;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-phone__contact-row:has(.simulator-phone__contact-row-avatar)
+    .simulator-phone__contact-row-name,
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-phone__contact-row:has(.simulator-phone__contact-row-avatar)
+    .simulator-phone__contact-row-number {
+    flex: unset;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-phone__contact-row
+    > .simulator-btn {
+    flex: 0 0 auto;
+    margin-left: auto;
+    align-self: center;
+}
+
+.simulator-device-shell--host-nav.simulator-device-shell--screen-phone-contacts
+    .simulator-phone__contact-row
+    .simulator-text--truncate {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}

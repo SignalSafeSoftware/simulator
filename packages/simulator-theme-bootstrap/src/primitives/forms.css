@@ -1,0 +1,32 @@
+.simulator-field {
+    margin-bottom: 0.75rem;
+}
+
+.simulator-field__label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.simulator-input,
+.simulator-textarea {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--simulator-input-padding);
+    border: 1px solid var(--simulator-input-border);
+    border-radius: var(--simulator-input-radius);
+    background: var(--simulator-input-bg);
+    color: var(--simulator-input-color);
+    font-size: var(--simulator-input-font-size);
+}
+
+:is(.simulator-input, .simulator-textarea)::placeholder {
+    color: var(--simulator-input-placeholder-color);
+}
+
+.simulator-input--sm {
+    font-size: 0.875rem;
+    padding: 0.25rem 0.5rem;
+}

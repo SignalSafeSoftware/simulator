@@ -1,0 +1,159 @@
+/**
+ * Shared in-screen chrome: headers, search, generic list rows, compose forms.
+ */
+
+.simulator-screen__header {
+    display: var(--simulator-screen-header-display);
+    position: var(--simulator-screen-header-position);
+    align-items: var(--simulator-screen-header-align-items);
+    justify-content: var(--simulator-screen-header-justify-content);
+    width: 100%;
+    min-height: var(--simulator-screen-header-min-height);
+    margin: var(--simulator-screen-header-margin);
+    padding: var(--simulator-screen-header-padding);
+    border: var(--simulator-screen-header-border-width) solid var(--simulator-screen-header-border);
+    border-radius: var(--simulator-screen-header-radius);
+    background: var(--simulator-screen-header-bg);
+    color: var(--simulator-screen-header-color);
+    font-size: var(--simulator-screen-header-font-size);
+    font-weight: var(--simulator-screen-header-font-weight);
+    line-height: var(--simulator-screen-header-line-height);
+    letter-spacing: var(--simulator-screen-header-letter-spacing);
+    text-align: center;
+}
+
+.simulator-screen__header-row {
+    display: var(--simulator-screen-header-row-display);
+    position: var(--simulator-screen-header-position);
+    align-items: var(--simulator-screen-header-align-items);
+    justify-content: var(--simulator-screen-header-justify-content);
+    width: 100%;
+    min-height: var(--simulator-screen-header-min-height);
+    margin: var(--simulator-screen-header-margin);
+    padding: var(--simulator-screen-header-padding);
+    border: var(--simulator-screen-header-border-width) solid var(--simulator-screen-header-border);
+    border-radius: var(--simulator-screen-header-radius);
+    background: var(--simulator-screen-header-bg);
+    color: var(--simulator-screen-header-color);
+    font-weight: var(--simulator-screen-header-font-weight);
+    font-size: var(--simulator-screen-header-row-font-size);
+    line-height: var(--simulator-screen-header-row-line-height);
+    letter-spacing: var(--simulator-screen-header-letter-spacing);
+}
+
+.simulator-screen__header-row > :is(h2, span):first-child {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    flex: 1 1 auto;
+    text-align: center;
+    padding-inline: var(--simulator-screen-header-title-padding-inline);
+}
+
+.simulator-screen__header-row > button {
+    position: var(--simulator-screen-header-action-position);
+    inset-inline-end: var(--simulator-screen-header-action-inline-end);
+    top: var(--simulator-screen-header-action-top);
+    transform: var(--simulator-screen-header-action-transform);
+}
+
+:is(.simulator-email__compose-action, .simulator-messages__compose-action) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--simulator-compose-action-size);
+    height: var(--simulator-compose-action-size);
+    padding: var(--simulator-compose-action-padding);
+    font-size: var(--simulator-compose-action-font-size);
+}
+
+:is(.simulator-email__compose-action, .simulator-messages__compose-action)::before {
+    content: '';
+    display: block;
+    width: var(--simulator-compose-icon-size);
+    height: var(--simulator-compose-icon-size);
+    background: currentColor;
+    mask: var(--simulator-compose-icon-mask);
+}
+
+.simulator-home-settings__back-bar {
+    display: var(--simulator-home-settings-back-bar-display);
+}
+
+.simulator-shell__body .simulator-input[type='search'],
+.simulator-shell__body .simulator-input[data-simulator-search],
+.simulator-shell__body [data-simulator-search] .simulator-input,
+.simulator-phone-history-screen .simulator-input[type='search'] {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: 2.25rem;
+    margin-bottom: 0.75rem;
+    padding: 0.375rem 0.75rem 0.375rem 2rem;
+    border: 1px solid var(--simulator-border);
+    border-radius: 0;
+    background: var(--simulator-bg)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236c757d' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3-3'/%3E%3C/svg%3E")
+        no-repeat 0.5rem center;
+    font-size: 0.875rem;
+}
+
+.simulator-shell__body .simulator-list--flush > button,
+.simulator-shell__body .simulator-list--flush > div:where(:not(.simulator-phone-history-entry)),
+.simulator-shell__body .simulator-list__item,
+.simulator-list__item,
+.simulator-choice {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.625rem 0.5rem;
+    border: 0;
+    border-top: 1px solid var(--simulator-border);
+    border-radius: 0;
+    background: var(--simulator-bg);
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.simulator-shell__body .simulator-list--flush > *:first-child,
+.simulator-list__item:first-child,
+.simulator-choice:first-child {
+    border-top: 1px solid var(--simulator-border);
+}
+
+.simulator-shell__body .simulator-text--medium.simulator-text--body {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.simulator-shell__body .simulator-textarea {
+    min-height: 5rem;
+    max-height: 12rem;
+    resize: vertical;
+}
+
+.simulator-shell__body .simulator-spacing--mt-auto.simulator-flex--column {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--simulator-border);
+}
+
+.simulator-shell__body .simulator-flex--wrap.simulator-spacing--gap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: space-between;
+}
+
+.simulator-root [data-simulator-app='home'] .simulator-border {
+    border-color: var(--simulator-border);
+    border-radius: var(--simulator-radius);
+    background: var(--simulator-content-bg, var(--simulator-bg));
+    color: var(--simulator-text);
+}

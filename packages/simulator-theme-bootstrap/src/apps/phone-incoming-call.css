@@ -1,0 +1,66 @@
+/** Secondary caller history remains readable on every incoming-call route. */
+.simulator-root .simulator-call-context {
+  width: 100%;
+  min-width: 0;
+  margin-top: 1rem;
+}
+.simulator-root section.simulator-phone__incoming-call-history {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  border: 1px solid var(--simulator-border);
+  border-radius: var(--simulator-radius, 0.75rem);
+  background: var(--simulator-surface, transparent);
+  color: var(--simulator-text);
+  font-size: 0.875rem;
+}
+.simulator-root section.simulator-phone__incoming-call-history > h3 {
+  padding: 0.625rem 0.75rem;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.simulator-root section.simulator-phone__incoming-call-history ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.simulator-root section.simulator-phone__incoming-call-history li {
+  border-top: 1px solid var(--simulator-border);
+  padding: 0.625rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+.simulator-root section.simulator-phone__incoming-call-history p {
+  margin: 0 0 0.25rem;
+}
+.simulator-root section.simulator-phone__incoming-call-history dl {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  color: var(--simulator-muted);
+}
+.simulator-root section.simulator-phone__incoming-call-history dd {
+  margin: 0;
+}
+
+/* Every scenario call uses PhoneCallView, which fills the available device screen. */
+.simulator-root .simulator-device-shell__screen:has(.simulator-call-view),
+.simulator-root .simulator-device-shell__screen :has(.simulator-call-view),
+.simulator-root
+  .simulator-device-shell--host-nav
+  .simulator-shell__body
+  :has(.simulator-call-view) {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+.simulator-root .simulator-shell__frame:has(.simulator-call-view) {
+  flex-grow: 1;
+}
+.simulator-root .simulator-phone__incoming-call-scene {
+  width: 100%;
+  min-width: 0;
+}
