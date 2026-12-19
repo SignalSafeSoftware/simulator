@@ -1,0 +1,35 @@
+# Simulator
+
+This repository groups related packages for coordinated changes and verification. Each package keeps its public npm identity, license, version and lockfile. TreeSpec and TreeSpec Assessment remain independent. The original repositories still own releases and Pages.
+
+| Package | Imported version | Toolchain | Upstream commit |
+| --- | --- | --- | --- |
+| [@signalsafe/simulator-core](packages/simulator-core/) | 0.7.4 | yarn@4.19.0 | [`2c5a6449`](https://github.com/SignalSafeSoftware/simulator-core/commit/2c5a6449fc5c55ac6a0586e4cbfb74464af824a8) |
+| [@signalsafe/simulator-device](packages/simulator-device/) | 0.22.3 | yarn@4.19.0 | [`55bf39ec`](https://github.com/SignalSafeSoftware/simulator-device/commit/55bf39ec6e0647d1d5ee871ed0c58a97f75c8668) |
+| [@signalsafe/simulator-editor-react](packages/simulator-editor-react/) | 0.1.6 | npm (CI 11.21.2) | [`f2dbca7b`](https://github.com/SignalSafeSoftware/simulator-editor-react/commit/f2dbca7beed3fd34febc18eafb019cfe8da05658) |
+| [@signalsafe/simulator-react](packages/simulator-react/) | 0.22.4 | yarn@4.19.0 | [`2c78d652`](https://github.com/SignalSafeSoftware/simulator-react/commit/2c78d65260d32557cb874a077d44e18c939bf02f) |
+| [@signalsafe/simulator-theme-bootstrap](packages/simulator-theme-bootstrap/) | 0.13.7 | npm (CI 11.21.2) | [`a07c7806`](https://github.com/SignalSafeSoftware/simulator-theme-bootstrap/commit/a07c78060d0c1f30c3beacf57e437fadc86e6d30) |
+
+## Verify changes
+
+Use a full clone. The import commit has every recorded [source commit](upstreams.json) as a parent. The audit checks the original publisher policies from those objects. A shallow checkout cannot supply that evidence.
+
+Run the planner with Node 24 from this directory.
+
+```sh
+node --test scripts/plan.test.mjs
+node scripts/plan.mjs changed "$(git merge-base HEAD main)"
+node scripts/plan.mjs release
+```
+
+Use a full base commit ID in place of the merge-base expression when no local main exists. With no base, the planner selects the entire family. It follows direct, transitive, test and example consumers. Shared changes select all packages.
+
+Run the [verification workflow](.github/workflows/ci.yml) commands inside each selected package. Use the pinned package manager and install nested examples from their own locks. A shared root install would change the tested peer versions. The workflow builds each supported Node lane and passes the Node 24 archives to clean React 18 and 19 consumers. It checks installed identity, exports, runtime imports and dependency resolution. It verifies the reports against [the coverage inventory](sonar-coverage.json). Main also requires a provisioned SonarCloud project and the PACKAGES_SONAR_TOKEN secret. Pull requests receive no scan credentials.
+
+## Coordinate releases
+
+Run `node scripts/plan.mjs release simulator-core` to inspect one package or omit the name to order the family. Select all changed prerequisites explicitly for a partial release. Check recorded dependency ranges against the candidate versions. The output describes independent proposed tags and always returns `publish: false`. A matching seal identity alone cannot verify an archive.
+
+Before switching owners, reconcile any newer upstream commits. Verify full CI, exact-revision Sonar findings, package compatibility, protections and dependency alerts. Rehearse a release with fresh versions, immutable archive digests and the intended consumers. Never republish an existing version. Replace the standalone publisher binding only after explicit approval, using a reviewed npm OIDC inventory and a protected workflow. Verify registry provenance and consumer installation before retiring any old path.
+
+For rollback before cutover, continue on the original repositories. The original tag and release instructions apply only there. No workflow here can publish or deploy.

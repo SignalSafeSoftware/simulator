@@ -1,0 +1,324 @@
+name: Package verification
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      packages: ${{ steps.select.outputs.packages }}
+      runtime: ${{ steps.select.outputs.runtime }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Verify selection, dependency boundaries and release order
+        run: |
+          mkdir -p coverage
+          node --experimental-test-coverage --test-coverage-include=scripts/plan.mjs --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=lcov --test-reporter-destination=coverage/plan.lcov --test scripts/plan.test.mjs
+          node scripts/plan.mjs release | tee coverage/release-plan.json
+          git rev-parse HEAD > coverage/revision.txt
+          test "$(cat coverage/revision.txt)" = "$GITHUB_SHA"
+      - name: Select changed packages and their consumers
+        id: select
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          packages=$(node scripts/plan.mjs changed "$BASE")
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          runtime=$(jq -c 'map(select(. != "simulator-editor-react"))' <<< "$packages")
+          echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Check shared audit policy and original publisher bindings
+        run: |
+          python -m pip install --only-binary :all: --require-hashes -r .codex/skills/sonar-code-audit/requirements.txt
+          bash tests/upstream-policies.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-root-${{ github.sha }}
+          path: |
+            coverage/plan.lcov
+            coverage/sonar-policy.xml
+            coverage/release-plan.json
+            coverage/revision.txt
+          if-no-files-found: error
+          retention-days: 7
+  verify:
+    needs: plan
+    if: needs.plan.outputs.packages != '[]'
+    name: ${{ matrix.package }} (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.packages) }}
+        node: [22, 24]
+        exclude:
+          - package: simulator-editor-react
+            node: 22
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install frozen dependencies
+        run: |
+          npm install --global --ignore-scripts npm@11.21.2
+          if test -f yarn.lock; then
+            corepack enable
+            yarn install --immutable --mode=skip-build
+          else
+            npm ci --ignore-scripts --engine-strict --strict-peer-deps
+          fi
+          case "${PWD##*/}" in
+            simulator-device) npm ci --prefix docs/examples/local-apps --engine-strict --ignore-scripts ;;
+            simulator-editor-react) npm ci --prefix docs/examples/editor --ignore-scripts ;;
+          esac
+      - name: Audit the complete graph
+        run: |
+          if [[ $PWD == */simulator-editor-react ]]; then
+            npm audit --package-lock-only --ignore-scripts --include=dev --include=optional --include=peer --audit-level=info
+            npm audit --package-lock-only --ignore-scripts --include=dev --include=optional --include=peer --audit-level=info --prefix docs/examples/editor
+          else
+            if [[ $PWD == */simulator-core || $PWD == */simulator-device ]]; then npm run test:audit; fi
+            npm run audit:dependencies
+          fi
+      - name: Check, build and test
+        run: |
+          case "${PWD##*/}" in
+            simulator-theme-bootstrap) npm run publish:dry-run ;;
+            simulator-editor-react)
+              npm run typecheck
+              npm run lint
+              npm run format:check
+              npm run build
+              ;;
+            *)
+              npm run lint
+              npm run format:check
+              npm run check:cycles
+              npm run check:duplication
+              npm run build
+              npm run typecheck
+              if [[ $PWD == */simulator-device ]]; then
+                npm run check:gallery
+                yarn build:gallery
+              fi
+              ;;
+          esac
+          npm run test:coverage
+      - name: Verify the packed public interface
+        run: npm run smoke:package
+      - name: Verify packaged UI and examples in Chromium
+        if: matrix.node == 24 && matrix.package != 'simulator-core' && matrix.package != 'simulator-react'
+        run: |
+          case "${PWD##*/}" in
+            simulator-device)
+              cd docs/examples/local-apps
+              node node_modules/@playwright/test/cli.js install --with-deps chromium
+              npm run test:browser
+              ;;
+            simulator-editor-react)
+              cd docs/examples/editor
+              ./node_modules/.bin/playwright install --with-deps chromium
+              npm run test:browser
+              ;;
+            simulator-theme-bootstrap)
+              node node_modules/playwright/cli.js install --with-deps chromium --only-shell
+              mkdir -p "$RUNNER_TEMP/theme-package"
+              npm pack --pack-destination "$RUNNER_TEMP/theme-package"
+              tar -xf "$RUNNER_TEMP/theme-package/"*.tgz -C "$RUNNER_TEMP/theme-package"
+              EMAIL_LAYOUT_THEME_ROOT="$RUNNER_TEMP/theme-package/package" npm run test:layout
+              ;;
+          esac
+      - name: Package the reviewed build
+        if: matrix.node == 24
+        run: |
+          mkdir -p "$RUNNER_TEMP/candidate/reports"
+          prefix="packages/${PWD##*/}/"
+          jq -r --arg prefix "$prefix" '.reports[] | select(startswith($prefix)) | ltrimstr($prefix)' ../../sonar-coverage.json |
+            while read -r file; do
+              test -s "$file"
+              destination="$RUNNER_TEMP/candidate/reports/$file"
+              mkdir -p "$(dirname "$destination")"
+              cp "$file" "$destination"
+            done
+          git rev-parse HEAD > "$RUNNER_TEMP/candidate/revision.txt"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/candidate"
+          cd "$RUNNER_TEMP/candidate"
+          find reports -type f -print0 | xargs -0 shasum -a 256 *.tgz revision.txt > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        if: matrix.node == 24
+        with:
+          name: candidate-${{ matrix.package }}-${{ github.sha }}
+          path: ${{ runner.temp }}/candidate
+          if-no-files-found: error
+          retention-days: 7
+  runtime:
+    needs: [plan, verify]
+    if: needs.plan.outputs.runtime != '[]'
+    name: Packed ${{ matrix.package }} (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.runtime) }}
+        node: ['19.0.0', '19', '20', '21', '22', '23', '24']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-${{ matrix.package }}-${{ github.sha }}
+          path: ${{ runner.temp }}/runtime-zip
+          skip-decompress: true
+      - name: Restore a single verified runtime candidate
+        run: |
+          python3 -m zipfile -e "$RUNNER_TEMP/runtime-zip/"* "$RUNNER_TEMP/runtime-artifacts"
+          test "$(cat "$RUNNER_TEMP/runtime-artifacts/revision.txt")" = "$GITHUB_SHA"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Verify and exercise the isolated consumer
+        working-directory: packages/${{ matrix.package }}
+        run: |
+          (cd "$RUNNER_TEMP/runtime-artifacts" && sha256sum -c SHA256SUMS)
+          if [[ $PWD == */simulator-theme-bootstrap ]]; then
+            npm run smoke:package
+            npm run publish:dry-run
+            mkdir "$RUNNER_TEMP/theme-package"
+            tar -xf "$RUNNER_TEMP"/runtime-artifacts/*.tgz -C "$RUNNER_TEMP/theme-package"
+            node scripts/smoke-package.mjs --packed
+            exit 0
+          fi
+          mkdir "$RUNNER_TEMP/runtime-consumer"
+          cp tests/runtime-compatibility.mjs "$RUNNER_TEMP/runtime-consumer/"
+          owner=$PWD
+          peers=(react@18.3.1 react-dom@18.3.1)
+          if [[ $owner == */simulator-core ]]; then peers=(@signalsafe/tree-spec@0.4.1); fi
+          if [[ $owner == */simulator-device ]]; then
+            node scripts/copy-runtime-artifacts.mjs runtime-artifacts
+            cd "$RUNNER_TEMP/runtime-consumer"
+            node "$owner/scripts/prepare-runtime-consumer.mjs" "$RUNNER_TEMP/runtime-artifacts" "$PWD"
+          else
+            node scripts/copy-runtime-artifacts.mjs
+            cd "$RUNNER_TEMP/runtime-consumer"
+            node "$owner/scripts/prepare-runtime-consumer.mjs"
+          fi
+          npm install --engine-strict --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/runtime-artifacts/*.tgz "${peers[@]}"
+          node runtime-compatibility.mjs
+  consumers:
+    needs: [plan, verify]
+    if: needs.plan.outputs.packages != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: '*-${{ github.sha }}'
+          path: ${{ runner.temp }}/archives
+          skip-decompress: true
+      - name: Restore reports and candidates for this revision
+        env:
+          PACKAGES: ${{ needs.plan.outputs.packages }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python -m zipfile -e "$RUNNER_TEMP/archives/native-root-$GITHUB_SHA/"* coverage
+          test "$(cat coverage/revision.txt)" = "$GITHUB_SHA"
+          node scripts/plan.mjs release | cmp - coverage/release-plan.json
+          for owner in $(jq -r '.[]' <<< "$PACKAGES"); do
+            dir="$RUNNER_TEMP/candidates/$owner"
+            python -m zipfile -e "$RUNNER_TEMP/archives/candidate-$owner-$GITHUB_SHA/"* "$dir"
+            test "$(cat "$dir/revision.txt")" = "$GITHUB_SHA"
+            cp -R "$dir/reports/." "packages/$owner/"
+          done
+      - name: Verify the selected archives together with both React peers
+        env:
+          PACKAGES: ${{ needs.plan.outputs.packages }}
+        run: |
+          npm install --global --ignore-scripts npm@11.21.2
+          for peer in 18.3.1 19.3.1; do
+            bash tests/packed-consumer.sh "$RUNNER_TEMP/candidates" "$peer"
+          done
+      - name: Check every selected native report
+        env:
+          PACKAGES: ${{ needs.plan.outputs.packages }}
+        run: bash tests/native-inventory.sh
+      - name: Scan the complete trusted main revision
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        with:
+          args: -Dsonar.scm.revision=${{ github.sha }}
+        env:
+          SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+      - name: Require current Sonar inventories and coverage
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          SONAR_TOKEN: ${{ secrets.PACKAGES_SONAR_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          project=$(sed -n 's/^sonar.projectKey=//p' sonar-project.properties)
+          python .codex/skills/sonar-code-audit/scripts/verify_sonar.py \
+            --project "$project" --branch "$GITHUB_REF_NAME" --default-branch "$DEFAULT_BRANCH" --revision "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v7
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: sonar-completion-${{ github.run_id }}-${{ github.run_attempt }}
+          path: sonar-verification.json
+          if-no-files-found: error
+          retention-days: 7
+
+  complete:
+    name: Required migration checks
+    if: always()
+    needs: [plan, verify, consumers, runtime]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all selected checks
+        env:
+          PLAN: ${{ needs.plan.result }}
+          PACKAGES: ${{ needs.plan.outputs.packages }}
+          VERIFY: ${{ needs.verify.result }}
+          CONSUMERS_RESULT: ${{ needs.consumers.result }}
+          RUNTIME: ${{ needs.runtime.result }}
+          CONSUMERS: ${{ needs.plan.outputs.runtime }}
+        run: |
+          test "$PLAN" = success
+          expected=success
+          if test "$PACKAGES" = '[]'; then expected=skipped; fi
+          test "$VERIFY" = "$expected"
+          test "$CONSUMERS_RESULT" = "$expected"
+          if test "$CONSUMERS" = '[]'; then test "$RUNTIME" = skipped; else test "$RUNTIME" = success; fi
