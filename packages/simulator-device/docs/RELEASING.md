@@ -89,7 +89,7 @@ overrides are used in the runtime matrix.
 
 ## CI installation and package verification
 
-CI uses the pinned Yarn Classic version with `yarn install --frozen-lockfile --ignore-scripts`.
+Staging CI installs the pinned Yarn 4 workspaces from the monorepo root with `yarn install --immutable --mode=skip-build`.
 Build the library and run `check:gallery` and `build:gallery` explicitly; install no
 longer invokes the package prepare hook. The smoke consumer also installs with
 scripts disabled and invokes its installed TypeScript compiler directly. Tarball

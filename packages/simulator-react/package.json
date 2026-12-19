@@ -641,7 +641,6 @@
     "engines": {
         "node": ">=19.0.0"
     },
-    "packageManager": "yarn@4.19.0",
     "publishConfig": {
         "access": "public"
     },
@@ -662,8 +661,7 @@
         "check:artifacts": "node scripts/check-package-artifacts.mjs",
         "check:release": "node scripts/check-package-artifacts.mjs --release",
         "check:cycles": "npx --yes madge@8.0.0 --circular --extensions ts,tsx src",
-        "check:duplication": "jscpd src --min-lines 8 --min-tokens 70 --threshold 0 --reporters console --silent",
-        "audit:dependencies": "node scripts/audit-dependencies.mjs"
+        "check:duplication": "jscpd src --min-lines 8 --min-tokens 70 --threshold 0 --reporters console --silent"
     },
     "dependencies": {
         "@signalsafe/simulator-core": "0.7.4",
@@ -690,11 +688,9 @@
         "oxlint": "1.98.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
-        "semver": "7.8.6",
         "typescript": "^7.0.2",
         "vite": "8.4.4",
-        "vitest": "5.1.2",
-        "yaml": "^2.8.2"
+        "vitest": "5.1.2"
     },
     "peerDependenciesMeta": {
         "@signalsafe/simulator-theme-bootstrap": {

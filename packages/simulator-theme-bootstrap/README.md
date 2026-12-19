@@ -20,13 +20,13 @@ normal scroll flow. It prevents the body from sticking over From/Subject when
 long attachment metadata and enlarged text exceed the device viewport. Existing
 insets, shared navigation, appearance API and runtime dependencies are unchanged.
 
-`npm run test:layout` mounts the published public `SimulatorDevice` with synthetic
+After the root workspace install and build, `yarn test:layout` mounts the local `SimulatorDevice` with synthetic
 HR-handbook data in default Chromium. It checks 320/430-pixel widths at 100/200%
 text, original and long-content variants, ordered child bounds, a bounded
 scrollport and attachment/field reachability. The current shared read-only message uses semantic text fields; subject, addresses, body, attachment metadata and buttons must wrap inside their bounds. The actual device screen owns the bounded scrollport.
 `EMAIL_LAYOUT_THEME_ROOT` can point at an unpacked archive for regression checks;
 `EMAIL_LAYOUT_EVIDENCE_DIR` optionally saves measured geometry and screenshots.
-Run `node node_modules/playwright/cli.js install chromium --only-shell` first.
+Run `yarn exec playwright install chromium --only-shell` first.
 The browser gate uses Node 24; existing appearance coverage and Node 19–24 package
 smoke gates remain required.
 
@@ -175,22 +175,15 @@ continues to use the separate shared editor layout.
 
 ## Automated quality checks
 
-`npm ci --ignore-scripts` and `npm run test:coverage` run the existing appearance
-contract tests and produce real V8-based LCOV for the executable `appearance.js`
-module. CSS files receive Sonar static analysis; JavaScript execution coverage does
+Follow the monorepo root README to install and build the workspaces. From this
+package directory, `yarn test:coverage` runs the appearance contract tests and
+produces V8-based LCOV for the executable `appearance.js` module. CSS files receive Sonar static analysis; JavaScript execution coverage does
 not measure CSS layout or visual behavior. Package smoke tests and packed artifact
 checks remain separate gates, and host/gallery visual verification remains required
 for presentation changes. The CI scanner waits for the configured Sonar quality
 gate and uses the organization `PACKAGES_SONAR_TOKEN` secret.
 
-The coverage-only `c8` → `test-exclude` dependency subtree pins patched `glob`
-14.0.6 and `minimatch` 11.0.7 until upstream adopts those versions. Their public
-CommonJS APIs are compatible with `test-exclude`; file-selection parity and
-byte-identical appearance LCOV were checked without changing the 100% coverage
-thresholds or `--all` behavior. These development overrides are not published
-runtime dependencies. Remove them once an upstream update resolves the advisories.
-
-Development CI uses the checked-in candidate archives documented in [verification](docs/verification-2026-11-11.md); npm publication is a separate release step.
+The monorepo root manifest owns the coverage-only `test-exclude` resolutions. See the root README for the removal criteria.
 
 ## Shared dialog geometry
 

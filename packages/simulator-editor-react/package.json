@@ -189,6 +189,7 @@
         "zod": "^4.6.7"
     },
     "devDependencies": {
+        "@popperjs/core": "2.11.8",
         "@signalsafe/simulator-core": "0.7.4",
         "@signalsafe/simulator-react": "0.22.4",
         "@signalsafe/simulator-theme-bootstrap": "0.13.7",
@@ -218,12 +219,6 @@
         "bootstrap": "^5.3.0",
         "react": "^18.0.0 || ^19.3.1",
         "react-dom": "^18.0.0 || ^19.3.1"
-    },
-    "overrides": {
-        "@signalsafe/simulator-core": "$@signalsafe/simulator-core",
-        "@signalsafe/simulator-react": "$@signalsafe/simulator-react",
-        "@signalsafe/simulator-theme-bootstrap": "$@signalsafe/simulator-theme-bootstrap",
-        "@types/estree": "1.0.8"
     },
     "engines": {
         "node": ">=24"

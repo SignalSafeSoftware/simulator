@@ -5,7 +5,7 @@
 [![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/simulator-editor-react?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/simulator-editor-react)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/simulator-editor-react/blob/main/LICENSE)
 
-Published 0.1.6 release: integrate host-owned Page selection through the existing collection workspace. React 18.3.1 and 19.3.1 remain the supported peer cohort. Development uses registry simulator-react 0.22.4; the preview example uses published simulator-device 0.22.3. Normal registry locks replace the temporary review artifacts. The example now uses registry editor 0.1.6; installed host adoption and GitHub Pages deployment remain separate checks.
+Published 0.1.6 release: integrate host-owned Page selection through the existing collection workspace. React 18.3.1 and 19.3.1 remain the supported peer cohort. Development uses the simulator-react workspace at 0.22.4 and the preview example uses published simulator-device 0.22.3. Normal registry locks replace the temporary review artifacts. The example now uses registry editor 0.1.6; installed host adoption and GitHub Pages deployment remain separate checks.
 
 [Repository](https://github.com/SignalSafeSoftware/simulator-editor-react) · [Live editor example](https://signalsafesoftware.github.io/simulator-editor-react/) · [Package links and examples](docs/links.md)
 
@@ -43,9 +43,9 @@ Install its declared React, Bootstrap and SignalSafe peer dependencies in your h
 
 ## Verification
 
-Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run test:coverage`, `npm run build` and `npm run smoke:package`. Typechecking includes tests. The package includes the applicable sibling skills in `.codex/skills`; see `AGENTS.md` for ownership and verification rules.
+After the [clean development install](#clean-development-install), run `yarn typecheck`, `yarn lint`, `yarn format:check`, `yarn test:coverage`, `yarn build` and `yarn smoke:package` from this package directory. Typechecking includes tests. The package includes the applicable sibling skills in `.codex/skills`; see `AGENTS.md` for ownership and verification rules.
 
-Install both locked dependency graphs first with `npm ci --ignore-scripts` and `npm ci --ignore-scripts --prefix docs/examples/editor`. Coverage requires 100% statements, branches, functions and lines per eligible file across the runtime source, verification scripts, executable configuration and standalone example. The primary coverage command includes Node's native coverage for the actual Vitest configuration, which Vitest itself always omits. The example tests exercise this checkout's editor source through the owning-module alias; its separate browser suite verifies the published package integration. Run the example build and `npm run test:browser` from `docs/examples/editor` as well.
+Coverage requires 100% statements, branches, functions and lines per eligible file across the runtime source, verification scripts, executable configuration and standalone example. The primary coverage command includes Node's native coverage for the actual Vitest configuration, which Vitest itself always omits. The example tests exercise this checkout's editor source through the owning-module alias; its separate browser suite verifies the published package integration. Run the example build and `npm run test:browser` from `docs/examples/editor` as well.
 
 After scanning the exact checkout revision, CI verifies raw overall and new-code uncovered counts, all active code findings including Accepted records, hotspot review and overall/new dependency risks at every severity. Missing or mismatched analysis evidence fails verification. The `sonar-verification-<revision>` artifact records these checks independently of the quality-gate badge.
 
@@ -101,7 +101,7 @@ The JSON tab accepts a host-rendered JSON editor through `renderJsonEditor`. Del
 
 ## Clean development install
 
-Run `npm ci --ignore-scripts` from a fresh checkout. [Development dependencies](docs/development-dependencies.md) explains public registry versions and the complete CI verification sequence. Published peer requirements remain unchanged.
+Follow the monorepo root README to install the Yarn workspaces, build prerequisites and install the isolated editor example. See [development dependencies](docs/development-dependencies.md) for the two lockfiles and their roles.
 
 ### Workspace tabs
 

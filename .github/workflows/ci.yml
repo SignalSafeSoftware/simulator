@@ -84,41 +84,38 @@ jobs:
       - uses: $/.github/actions/setup-packages
         with:
           owner: ${{ matrix.package }}
-      - name: Audit the complete graph
+      - name: Audit the isolated example
+        if: matrix.package == 'simulator-device' || matrix.package == 'simulator-editor-react'
         run: |
-          if [[ $PWD == */simulator-editor-react ]]; then
-            npm audit --package-lock-only --ignore-scripts --include=dev --include=optional --include=peer --audit-level=info
-            npm audit --package-lock-only --ignore-scripts --include=dev --include=optional --include=peer --audit-level=info --prefix docs/examples/editor
-          else
-            if [[ $PWD == */simulator-core || $PWD == */simulator-device ]]; then npm run test:audit; fi
-            npm run audit:dependencies
-          fi
+          example=docs/examples/editor
+          if [[ $PWD == */simulator-device ]]; then example=docs/examples/local-apps; fi
+          npm audit --prefix "$example" --package-lock-only --ignore-scripts --include=dev --include=optional --include=peer --audit-level=info
       - name: Check, build and test
         run: |
           case "${PWD##*/}" in
-            simulator-theme-bootstrap) npm run publish:dry-run ;;
+            simulator-theme-bootstrap) yarn run publish:dry-run ;;
             simulator-editor-react)
-              npm run typecheck
-              npm run lint
-              npm run format:check
-              npm run build
+              yarn run typecheck
+              yarn run lint
+              yarn run format:check
+              yarn run build
               ;;
             *)
-              npm run lint
-              npm run format:check
-              npm run check:cycles
-              npm run check:duplication
-              npm run build
-              npm run typecheck
+              yarn run lint
+              yarn run format:check
+              yarn run check:cycles
+              yarn run check:duplication
+              yarn run build
+              yarn run typecheck
               if [[ $PWD == */simulator-device ]]; then
-                npm run check:gallery
+                yarn run check:gallery
                 yarn build:gallery
               fi
               ;;
           esac
-          npm run test:coverage
+          yarn run test:coverage
       - name: Verify the packed public interface
-        run: npm run smoke:package
+        run: yarn run smoke:package
       - name: Verify packaged UI and examples in Chromium
         if: matrix.node == 24 && matrix.package != 'simulator-core' && matrix.package != 'simulator-react'
         run: |
@@ -134,11 +131,11 @@ jobs:
               npm run test:browser
               ;;
             simulator-theme-bootstrap)
-              node node_modules/playwright/cli.js install --with-deps chromium --only-shell
+              yarn exec playwright install --with-deps chromium --only-shell
               mkdir -p "$RUNNER_TEMP/theme-package"
               npm pack --pack-destination "$RUNNER_TEMP/theme-package"
               tar -xf "$RUNNER_TEMP/theme-package/"*.tgz -C "$RUNNER_TEMP/theme-package"
-              EMAIL_LAYOUT_THEME_ROOT="$RUNNER_TEMP/theme-package/package" npm run test:layout
+              EMAIL_LAYOUT_THEME_ROOT="$RUNNER_TEMP/theme-package/package" yarn run test:layout
               ;;
             *) exit 1 ;;
           esac
@@ -262,6 +259,12 @@ jobs:
       - uses: $/.github/actions/setup-packages
         with:
           owner: ${{ env.RUN_SONAR == 'true' && 'all' || '' }}
+      - name: Audit the workspace and verify the complete cross-platform lock inventory
+        run: |
+          yarn dedupe --check
+          yarn npm audit --all --recursive
+          node --experimental-test-coverage --test-coverage-include=scripts/audit-dependencies.mjs --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/audit.lcov --test tests/audit-dependencies.test.mjs
+          npm run audit:dependencies
       - name: Verify the selected archives together with both React peers
         env:
           PACKAGES: ${{ needs.plan.outputs.packages }}

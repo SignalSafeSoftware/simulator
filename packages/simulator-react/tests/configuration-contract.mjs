@@ -16,7 +16,6 @@ test('the owning suite enforces source boundaries and complete authored coverage
     });
     assert.deepEqual(configuration.test.coverage.include, [
         'src/**',
-        'scripts/audit-dependencies.mjs',
         'scripts/check-module-boundaries.mjs',
         'scripts/check-package-artifacts.mjs',
         'scripts/clean-dist.mjs',

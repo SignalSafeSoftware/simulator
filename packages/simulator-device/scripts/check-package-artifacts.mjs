@@ -19,7 +19,7 @@ if (process.argv.includes('--release') && local.size) {
 if (
     process.argv.includes('--release') &&
     /^[\t ]+resolution: "[^"\r\n]+@(?:file:|link:|portal:)/m.test(
-        readFileSync(resolve(root, 'yarn.lock'), 'utf8'),
+        readFileSync(resolve(root, '../../yarn.lock'), 'utf8'),
     )
 ) {
     throw new Error(

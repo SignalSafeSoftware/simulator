@@ -275,10 +275,9 @@ records, uncovered conditions or unavailable provider inventories block completi
 
 Requires Node.js **>=19.0.0** (`engines.node`). CI runs checks, tests, and smoke on Node **22** and **24**; publish uses Node **24**.
 
-`yarn build` uses `tsconfig.build.json` and resolves `@signalsafe/*` from `node_modules`. No sibling checkout is required for release validation.
+Follow the monorepo root README to install the locked workspaces and build prerequisites. From this package directory, run the following checks.
 
 ```bash
-yarn install
 yarn build
 yarn test
 yarn typecheck

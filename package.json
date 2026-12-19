@@ -1,0 +1,20 @@
+{
+    "name": "@signalsafe/simulator-workspace",
+    "private": true,
+    "packageManager": "yarn@4.19.0",
+    "workspaces": [
+        "packages/*"
+    ],
+    "scripts": {
+        "build:workspaces": "yarn workspaces foreach -A --topological-dev --exclude @signalsafe/simulator-theme-bootstrap run build",
+        "audit:dependencies": "node scripts/audit-dependencies.mjs"
+    },
+    "resolutions": {
+        "test-exclude@npm:8.0.0/glob": "14.0.7",
+        "test-exclude@npm:8.0.0/minimatch": "11.0.10"
+    },
+    "devDependencies": {
+        "semver": "7.8.6",
+        "yaml": "^2.8.2"
+    }
+}

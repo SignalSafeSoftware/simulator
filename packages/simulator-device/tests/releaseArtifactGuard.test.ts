@@ -8,14 +8,15 @@ import { expect, it } from 'vitest';
 function checkReleaseLock(lock: string) {
     const directory = mkdtempSync(join(tmpdir(), 'device-release-guard-'));
     try {
-        const scripts = join(directory, 'scripts');
-        mkdirSync(scripts);
+        const owner = join(directory, 'packages', 'simulator-device');
+        const scripts = join(owner, 'scripts');
+        mkdirSync(scripts, { recursive: true });
         const script = join(scripts, 'check-package-artifacts.mjs');
         copyFileSync(
             join(dirname(fileURLToPath(import.meta.url)), '../scripts/check-package-artifacts.mjs'),
             script,
         );
-        writeFileSync(join(directory, 'package.json'), JSON.stringify({ name: 'guard-fixture' }));
+        writeFileSync(join(owner, 'package.json'), JSON.stringify({ name: 'guard-fixture' }));
         writeFileSync(join(directory, 'yarn.lock'), lock);
         return spawnSync(process.execPath, [script, '--release'], {
             encoding: 'utf8',

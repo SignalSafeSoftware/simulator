@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import childProcess from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { auditDependencies, createAuditLock } from './audit-dependencies.mjs';
+import { auditDependencies, createAuditLock } from '../scripts/audit-dependencies.mjs';
 
 const entry = (name, version, range = version) =>
     `"${name}@${range}":\n  version: "${version}"\n  resolution: "${name}@npm:${version}"\n  checksum: 10c0/${'a'.repeat(128)}\n`;
@@ -40,6 +42,8 @@ test('unparseable, empty, untrusted and mismatched package identities fail close
     for (const source of [
         '',
         'broken: [invalid',
+        valid + entry('@signalsafe/simulator-core', '1.0.0'),
+        valid.replace('@npm:4.0.7', '@workspace:packages/unregistered'),
         valid.replace('@npm:', '@file:'),
         valid.replace('@npm:', '@https://untrusted.invalid/'),
         valid.replace('@npm:4.0.7', '@npm:4.0.8'),
@@ -60,7 +64,7 @@ test('npm aliases preserve the actual advisory package identity', () => {
 });
 
 test('all-severity audit preserves scanner failures and includes every scope', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'simulator-audit-gate-test-'));
+    const directory = mkdtempSync(join(tmpdir(), 'workspace-audit-'));
     try {
         const cli = join(directory, 'npm-cli.js');
         writeFileSync(
@@ -71,12 +75,30 @@ test('all-severity audit preserves scanner failures and includes every scope', (
                 `assert.ok(Object.values(lock.packages).some(p => p.name === '@typescript/typescript-win32-x64'));\n` +
                 `process.exit(7);\n`,
         );
-        assert.equal(auditDependencies(cli), 7);
+        const script = fileURLToPath(new URL('../scripts/audit-dependencies.mjs', import.meta.url));
+        const result = childProcess.spawnSync(process.execPath, [script], {
+            env: { ...process.env, npm_execpath: cli },
+            encoding: 'utf8',
+        });
+        assert.equal(result.status, 7, result.stderr);
         writeFileSync(cli, 'process.exit(0);\n');
         assert.equal(auditDependencies(cli), 0);
         assert.throws(() => auditDependencies(join(directory, 'not-npm.js')));
-        assert.equal(auditDependencies(join(directory, 'missing', 'npm-cli.js')), 1);
+        for (const status of [1, 2]) {
+            writeFileSync(cli, `process.exit(${status});\n`);
+            assert.equal(auditDependencies(cli), status);
+        }
     } finally {
         rmSync(directory, { recursive: true, force: true });
     }
+});
+
+test('fails closed when the scanner cannot run or terminates without a status', (t) => {
+    const run = t.mock.method(childProcess, 'spawnSync', () => ({ error: new Error('registry unavailable') }));
+    const audit = () => auditDependencies('/tool/npm-cli.js');
+    assert.throws(audit, /registry unavailable/);
+    run.mock.mockImplementation(() => ({ status: null, signal: 'SIGTERM' }));
+    assert.throws(audit, /must complete/);
+    run.mock.mockImplementation(() => ({ status: null, signal: null }));
+    assert.throws(audit, assert.AssertionError);
 });

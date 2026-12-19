@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import childProcess from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { basename, join } from 'node:path';
 import process from 'node:process';
-import { URL, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { parse } = require('yaml');
 const semver = require('semver');
-const workspaceLocator = require('../package.json').name + '@workspace:.';
+const owners = new Set(Object.keys(require('../upstreams.json')).map((name) => `@signalsafe/${name}`));
+const workspaces = new Set([
+    require('../package.json').name + '@workspace:.',
+    ...Array.from(owners, (name) => `${name}@workspace:packages/${name.split('/')[1]}`),
+]);
 
 // Audit every unique locked registry version, including optional packages for other
 // platforms. A physical installation omits those packages and is insufficient.
@@ -21,7 +24,7 @@ export function createAuditLock(source) {
     const versions = new Set();
     for (const [selector, entry] of Object.entries(parsed)) {
         if (selector === '__metadata') continue;
-        if (entry.resolution === workspaceLocator) continue;
+        if (workspaces.has(entry.resolution)) continue;
         // Yarn's built-in compatibility patches also have a registry entry.
         const locator = entry.resolution;
         if (/^(?:typescript|fsevents)@patch:/.test(locator)) {
@@ -34,6 +37,7 @@ export function createAuditLock(source) {
         }
         const [name, version] = locator.split('@npm:');
         assert.match(name, /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i);
+        assert.ok(!owners.has(name), `Expected local workspace for ${name}`);
         assert.equal(semver.valid(version), entry.version, 'Invalid registry version');
         assert.equal(locator, name + '@npm:' + entry.version);
         // Yarn omits archive checksums for conditional platform packages. Audit their identities too.
@@ -79,7 +83,7 @@ export function auditDependencies(npmCli = process.env.npm_execpath) {
     try {
         writeFileSync(join(directory, 'package.json'), JSON.stringify(inventory.manifest));
         writeFileSync(join(directory, 'package-lock.json'), JSON.stringify(inventory.lock));
-        const result = spawnSync(
+        const result = childProcess.spawnSync(
             process.execPath,
             [
                 npmCli,
@@ -102,6 +106,6 @@ export function auditDependencies(npmCli = process.env.npm_execpath) {
     }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (import.meta.main) {
     process.exitCode = auditDependencies();
 }

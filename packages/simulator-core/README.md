@@ -367,17 +367,16 @@ Examples are documentation-focused TypeScript files. They illustrate package usa
 
 Requires Node.js **>=19.0.0** (`engines.node`). CI runs checks, tests, and smoke on Node **22** and **24**; publish uses Node **24**.
 
-`yarn build` uses `tsconfig.build.json` and resolves `@signalsafe/*` from `node_modules`. No sibling checkout is required for release validation.
+Follow the monorepo root README to install the locked workspaces and build prerequisites. From this package directory, run the following checks.
 
 ```bash
-yarn install
 yarn build
 yarn test
 yarn typecheck
 ```
 
 `yarn test:coverage` requires 100% statements, branches, functions and lines for
-runtime modules, build/migration/audit/package tooling and the authored examples.
+runtime modules, build, migration and package tooling and the authored examples.
 It also runs the real configuration contract with Node's native test coverage;
 Vitest excludes its own configuration from instrumentation. Both LCOV reports
 are imported by Sonar. Type-only modules are documented in `sonar-coverage.json`.

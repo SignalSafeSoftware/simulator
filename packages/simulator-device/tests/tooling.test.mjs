@@ -96,13 +96,13 @@ describe('production build and validation tools', () => {
         process.argv = [...original, '--release'];
         try {
             state.files.set(
-                resolve(root, 'yarn.lock'),
+                resolve(root, '../../yarn.lock'),
                 'package:\n  resolution: "fixture@npm:package/-/package-1.0.0.tgz"',
             );
             await load('check-package-artifacts');
             vi.resetModules();
             state.files.set(
-                resolve(root, 'yarn.lock'),
+                resolve(root, '../../yarn.lock'),
                 'package:\n  resolution: "fixture@file:vendor/npm/package.tgz"',
             );
             await expect(load('check-package-artifacts')).rejects.toThrow(

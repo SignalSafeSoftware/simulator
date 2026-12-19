@@ -447,8 +447,9 @@ Each row's time is formatted with the host's regional preferences (date and time
 
 ## Development
 
+Follow the monorepo root README to install the Yarn workspaces, build prerequisites and install the isolated local-app example. From this package directory, run the following checks.
+
 ```bash
-yarn install
 yarn typecheck
 yarn test
 yarn build

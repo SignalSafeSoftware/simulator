@@ -1,8 +1,8 @@
 # Simulator
 
-This repository groups related packages for coordinated changes and verification. Each package keeps its public npm identity, license, version and lockfile. TreeSpec and TreeSpec Assessment remain independent. The original repositories still own releases and Pages.
+This repository groups related packages for coordinated changes and verification. Each package keeps its public npm identity, license and independent version. TreeSpec and TreeSpec Assessment remain independent. The original repositories still own releases and Pages.
 
-| Package | Imported version | Toolchain | Upstream commit |
+| Package | Imported version | Imported toolchain | Upstream commit |
 | --- | --- | --- | --- |
 | [@signalsafe/simulator-core](packages/simulator-core/) | 0.7.4 | yarn@4.19.0 | [`2c5a6449`](https://github.com/SignalSafeSoftware/simulator-core/commit/2c5a6449fc5c55ac6a0586e4cbfb74464af824a8) |
 | [@signalsafe/simulator-device](packages/simulator-device/) | 0.22.3 | yarn@4.19.0 | [`55bf39ec`](https://github.com/SignalSafeSoftware/simulator-device/commit/55bf39ec6e0647d1d5ee871ed0c58a97f75c8668) |
@@ -14,17 +14,29 @@ This repository groups related packages for coordinated changes and verification
 
 Use a full clone. The import commit has every recorded [source commit](upstreams.json) as a parent. The audit checks the original publisher policies from those objects. A shallow checkout cannot supply that evidence.
 
-Run the planner with Node 24 from this directory.
+Use Node 24 and Corepack from this directory. Yarn 4.19.0 installs every library under `packages/*` from the root lockfile. The node-modules linker resolves matching sibling versions locally. Keep registry-compatible ranges in published manifests. Build the prerequisites before running an individual package’s checks.
 
 ```sh
-node --test scripts/plan.test.mjs
+corepack enable
+yarn install --immutable --mode=skip-build
+yarn build:workspaces
+yarn dedupe --check
+yarn npm audit --all --recursive
+npm run audit:dependencies
+node --test tests/audit-dependencies.test.mjs scripts/plan.test.mjs
 node scripts/plan.mjs changed "$(git merge-base HEAD main)"
 node scripts/plan.mjs release
 ```
 
 Use a full base commit ID in place of the merge-base expression when no local main exists. With no base, the planner selects the entire family. It follows direct, transitive, test and example consumers. Shared changes select all packages.
 
-Run the [verification workflow](.github/workflows/ci.yml) commands inside each selected package. Use the pinned package manager and install nested examples from their own locks. A shared root install would change the tested peer versions. The workflow builds each supported Node lane and passes the Node 24 archives to clean React 18 and 19 consumers. It checks installed identity, exports, runtime imports and dependency resolution. It verifies the reports against [the coverage inventory](sonar-coverage.json). Main pushes and manual branch runs require a provisioned SonarCloud project, the PACKAGES_SONAR_TOKEN scan secret and a project-specific SONAR_READ_TOKEN with Browse permission. Dispatch verification on a reviewed branch before merging. Pull request runs receive no scan credentials.
+Run library scripts with `yarn workspace @signalsafe/simulator-core typecheck` or from the owning directory with `yarn typecheck`. The root npm audit adapter uses npm 11.21.2 to check every registry version in the Yarn lock, including optional packages for other platforms. It creates its advisory inventory in a temporary directory.
+
+The Device and Editor examples verify published packages independently of local workspace links. Install each from its own npm lock with `npm ci --ignore-scripts --engine-strict --strict-peer-deps` inside `packages/simulator-device/docs/examples/local-apps` and `packages/simulator-editor-react/docs/examples/editor` before testing those owners. The theme’s browser fixture uses the built Device workspace.
+
+The theme’s c8 coverage tool still pulls in test-exclude 8.0.0. Its glob and minimatch ranges resolve to vulnerable releases. The workspace retains the prior narrow security pins on that parent only. The theme owner should remove them when the coverage tool resolves patched versions directly, then repeat both audits and the full per-file coverage checks.
+
+The [verification workflow](.github/workflows/ci.yml) builds each supported Node lane and passes the Node 24 archives to clean React 18 and 19 consumers. It checks installed identity, exports, runtime imports and dependency resolution. It verifies the reports against [the coverage inventory](sonar-coverage.json). Main pushes and manual branch runs require a provisioned SonarCloud project, the PACKAGES_SONAR_TOKEN scan secret and a project-specific SONAR_READ_TOKEN with Browse permission. Dispatch verification on a reviewed branch before merging. Pull request runs receive no scan credentials.
 
 ## Coordinate releases
 
