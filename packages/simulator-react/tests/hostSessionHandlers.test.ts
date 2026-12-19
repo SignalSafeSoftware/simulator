@@ -1,6 +1,6 @@
-import { createWithAct } from './reactTestRenderer.js';
+// @vitest-environment jsdom
+import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import React from 'react';
-import { act } from 'react-test-renderer';
 import { expect, it, vi } from 'vitest';
 import { SimulatorCapabilitiesContext } from '../src/contract/capabilities';
 import EmailComposeView from '../src/views/email/EmailComposeView';
@@ -10,14 +10,11 @@ import { formatPhoneCallDuration } from '../src/views/phone/PhoneCallView.js';
 import MessagesThreadListView from '../src/views/messages/MessagesThreadListView';
 import SimulatorWithSession from '../src/SimulatorWithSession';
 import { getInitialSessionState } from '../src/state/simulatorSessionInitialState.js';
-import {
-    useSimulatorSessionHandlers,
-    type UseSimulatorSessionHandlersResult,
-} from '../src/hooks/useSimulatorSessionHandlers';
+import { useSimulatorSessionHandlers } from '../src/hooks/useSimulatorSessionHandlers';
 import { SimulatorActions } from '../src/actions/simulatorActions.js';
 import { createSimulatorNavigationDispatch } from '../src/contract/navigation';
 import { updateSimulatorPayload } from '../src/datasource/datasource';
-import { payload } from './support/hostEdgesSupport';
+import { payload, submitForm } from './support/hostEdgesSupport';
 
 it('exposes blocked compose capabilities without attempting delivery', async () => {
     const send = vi.fn();
@@ -25,7 +22,7 @@ it('exposes blocked compose capabilities without attempting delivery', async () 
         React.createElement(EmailComposeView, { onSend: send, onCancel: vi.fn() }),
         React.createElement(MessagesNewThreadView, { onSend: send, onBack: vi.fn() }),
     ]) {
-        const view = createWithAct(
+        const view = render(
             React.createElement(
                 SimulatorCapabilitiesContext.Provider,
                 {
@@ -37,37 +34,41 @@ it('exposes blocked compose capabilities without attempting delivery', async () 
                 element,
             ),
         );
-        expect(view.root.findByType('output').children).toEqual(['Offline']);
-        await act(async () => view.root.findByType('form').props.onSubmit({ preventDefault() {} }));
+        expect(view.getByRole('status').textContent).toBe('Offline');
+        await act(async () => submitForm(view.container));
         expect(send).not.toHaveBeenCalled();
         view.unmount();
     }
 });
 it('shows a safe generic error for a non-Error email rejection', async () => {
     const onCancel = vi.fn();
-    const view = createWithAct(
+    const view = render(
         React.createElement(EmailComposeView, {
             onSend: vi.fn().mockRejectedValue('internal'),
             onCancel,
             draft: { to: 'ada@example.test', bcc: '', subject: '', body: '' },
         }),
     );
-    await act(async () => view.root.findByType('form').props.onSubmit({ preventDefault() {} }));
-    expect(view.root.findByProps({ role: 'alert' }).children.join('')).not.toContain('internal');
+    await act(async () => submitForm(view.container));
+    expect(view.getByRole('alert').textContent).not.toContain('internal');
     expect(onCancel).not.toHaveBeenCalled();
     view.unmount();
 });
 it('shows a safe generic error for a non-Error message rejection', async () => {
-    const view = createWithAct(
+    const view = render(
         React.createElement(MessagesNewThreadView, {
             onSend: vi.fn().mockRejectedValue('internal'),
             onBack: vi.fn(),
         }),
     );
-    act(() => view.root.findByType('input').props.onChange({ target: { value: '123' } }));
-    act(() => view.root.findByType('textarea').props.onChange({ target: { value: 'hello' } }));
-    await act(async () => view.root.findByType('form').props.onSubmit({ preventDefault() {} }));
-    expect(view.root.findByProps({ role: 'alert' }).children.join('')).not.toContain('internal');
+    fireEvent.change(view.getByRole('textbox', { name: 'Phone number' }), {
+        target: { value: '123' },
+    });
+    fireEvent.change(view.getByRole('textbox', { name: 'Message body' }), {
+        target: { value: 'hello' },
+    });
+    await act(async () => submitForm(view.container));
+    expect(view.getByRole('alert').textContent).not.toContain('internal');
     view.unmount();
 });
 it('renders connected, muted and reconnecting call states with safe durations', () => {
@@ -84,20 +85,20 @@ it('renders connected, muted and reconnecting call states with safe durations', 
         onDigit: vi.fn(),
     };
     for (const phase of ['connected', 'reconnecting'] as const) {
-        const view = createWithAct(React.createElement(PhoneCallView, { ...props, phase }));
-        expect(view.root.findByType('output').children.join('')).not.toBe('');
-        act(() => view.unmount());
+        const view = render(React.createElement(PhoneCallView, { ...props, phase }));
+        expect(view.getByRole('status').textContent).not.toBe('');
+        view.unmount();
     }
 });
 it('falls back to the profile icon when a thread avatar fails', () => {
-    const view = createWithAct(
+    const view = render(
         React.createElement(MessagesThreadListView, {
             threads: [{ id: 'one', preview: 'Hi', avatarUrl: '/broken.png' }],
             onSelectThread: vi.fn(),
         }),
     );
-    act(() => view.root.findByType('img').props.onError());
-    expect(view.root.findAllByType('img')).toHaveLength(0);
+    fireEvent.error(view.getByAltText(''));
+    expect(view.container.querySelectorAll('img')).toHaveLength(0);
     view.unmount();
 });
 it('routes a host screen override through the navigation observer', () => {
@@ -106,7 +107,7 @@ it('routes a host screen override through the navigation observer', () => {
     );
     const dispatch = vi.fn();
     const onNavigationEvent = vi.fn();
-    const view = createWithAct(
+    const view = render(
         React.createElement(SimulatorWithSession, {
             state,
             dispatch,
@@ -119,12 +120,7 @@ it('routes a host screen override through the navigation observer', () => {
             },
         }),
     );
-    act(() =>
-        view.root
-            .findAllByType('button')
-            .find((button) => button.children.includes('Host back'))
-            ?.props.onClick(),
-    );
+    fireEvent.click(view.getByRole('button', { name: 'Host back' }));
     expect(onNavigationEvent).toHaveBeenCalled();
     expect(dispatch).toHaveBeenCalledWith({ type: 'BACK' });
     view.unmount();
@@ -174,27 +170,23 @@ it.each([false, true])('session handlers work with event reporting enabled=%s', 
     );
     const dispatch = vi.fn();
     const onSimulatorEvent = report ? vi.fn() : undefined;
-    let handlers: UseSimulatorSessionHandlersResult | undefined;
-    function Harness() {
-        handlers = useSimulatorSessionHandlers({
+    const view = renderHook(() =>
+        useSimulatorSessionHandlers({
             state,
             stateRef: { current: state },
             dispatch,
             onSimulatorEvent,
-        });
-        return null;
-    }
-    const view = createWithAct(React.createElement(Harness));
-    if (!handlers) throw new Error('Handler harness did not mount');
+        }),
+    );
     act(() => {
-        handlers?.onToggleContactsPanel();
-        handlers?.handleChannelChange('phone');
-        handlers?.handleChannelChange('unknown-channel');
-        handlers?.handleSelectEmail('one');
-        handlers?.handleSelectThread('thread');
-        handlers?.handleOpenContactFromPhone('contact');
-        handlers?.handleSmsRevealNext();
-        handlers?.handleAction(SimulatorActions.submitForm({}));
+        view.result.current.onToggleContactsPanel();
+        view.result.current.handleChannelChange('phone');
+        view.result.current.handleChannelChange('unknown-channel');
+        view.result.current.handleSelectEmail('one');
+        view.result.current.handleSelectThread('thread');
+        view.result.current.handleOpenContactFromPhone('contact');
+        view.result.current.handleSmsRevealNext();
+        view.result.current.handleAction(SimulatorActions.submitForm({}));
     });
     expect(dispatch).toHaveBeenCalledWith({ type: 'SELECT_EMAIL', messageId: 'one' });
     expect(dispatch).toHaveBeenCalledWith({ type: 'SMS_REVEAL_NEXT' });
@@ -207,7 +199,7 @@ it.each([false, true])('session handlers work with event reporting enabled=%s', 
 it('keeps compose drafts controlled by the host', async () => {
     const { MessageComposeContext } = await import('../src/contract/messageComposeContract.js');
     const onChange = vi.fn();
-    const view = createWithAct(
+    const view = render(
         React.createElement(
             MessageComposeContext.Provider,
             {
@@ -220,25 +212,31 @@ it('keeps compose drafts controlled by the host', async () => {
             React.createElement(MessagesNewThreadView, { onBack: vi.fn() }),
         ),
     );
-    act(() => view.root.findByType('input').props.onChange({ target: { value: '456' } }));
+    fireEvent.change(view.getByRole('textbox', { name: 'Phone number' }), {
+        target: { value: '456' },
+    });
     expect(onChange).toHaveBeenLastCalledWith({ phoneNumber: '456', messageBody: 'hello' });
-    act(() => view.root.findByType('textarea').props.onChange({ target: { value: 'updated' } }));
+    fireEvent.change(view.getByRole('textbox', { name: 'Message body' }), {
+        target: { value: 'updated' },
+    });
     expect(onChange).toHaveBeenLastCalledWith({ phoneNumber: '123', messageBody: 'updated' });
     view.unmount();
 });
 it('updates a dial draft from typed input and rejects submission when calling is unavailable', async () => {
     const { default: PhoneDialView } = await import('../src/views/phone/PhoneDialView.js');
     const onDial = vi.fn();
-    const view = createWithAct(
+    const view = render(
         React.createElement(
             SimulatorCapabilitiesContext.Provider,
             { value: { call: { state: 'unavailable', reason: 'Offline' } } },
             React.createElement(PhoneDialView, { onDial }),
         ),
     );
-    act(() => view.root.findByType('input').props.onChange({ target: { value: '123' } }));
-    expect(view.root.findByType('input').props.value).toBe('123');
-    act(() => view.root.findByType('form').props.onSubmit({ preventDefault() {} }));
+    fireEvent.change(view.getByRole('textbox', { name: 'Phone number' }), {
+        target: { value: '123' },
+    });
+    expect(view.getByRole('textbox', { name: 'Phone number' })).toHaveProperty('value', '123');
+    submitForm(view.container);
     expect(onDial).not.toHaveBeenCalled();
     view.unmount();
 });

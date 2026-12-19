@@ -1,6 +1,6 @@
-import { createWithAct } from './reactTestRenderer.js';
+// @vitest-environment jsdom
+import { render, fireEvent } from '@testing-library/react';
 import React from 'react';
-import { act } from 'react-test-renderer';
 import { describe, expect, it, vi } from 'vitest';
 import { validateDeviceJson } from '@signalsafe/simulator-core/validateDeviceJson';
 import { createTranslator } from '../src/i18n/catalog';
@@ -89,7 +89,7 @@ it.each(['phone', 'email', 'address'] as const)(
             { id: 'one', label: 'Home', value: '123' },
             { id: 'two', label: 'Work', value: '456' },
         ];
-        const view = createWithAct(
+        const view = render(
             React.createElement(ContactValuesEditor, {
                 kind,
                 values,
@@ -98,39 +98,32 @@ it.each(['phone', 'email', 'address'] as const)(
                 onChange,
             }),
         );
-        const field = view.root.findAllByType('textarea')[0]!;
-        act(() => field.props.onFocus());
-        expect(field.props.value).toBe('123');
-        act(() => field.props.onChange({ target: { value: 'changed' } }));
+        const field = view.getByDisplayValue('123');
+        if (!(field instanceof HTMLTextAreaElement))
+            throw new Error('Expected contact value field');
+        fireEvent.focus(field);
+        expect(field.value).toBe('123');
+        fireEvent.change(field, { target: { value: 'changed' } });
         expect(onChange.mock.lastCall?.[0][0].value).toBe('changed');
         expect(onChange.mock.lastCall?.[0][1]).toEqual(values[1]);
-        act(() => field.props.onBlur());
-        act(() =>
-            view.root
-                .findAllByType('input')
-                .find((input) => input.props.list)
-                ?.props.onChange({ target: { value: 'Other' } }),
-        );
+        fireEvent.blur(field);
+        fireEvent.change(view.getByDisplayValue('Home'), { target: { value: 'Other' } });
         expect(onChange.mock.lastCall?.[0][0].label).toBe('Other');
-        const checkbox = view.root
-            .findAllByType('input')
-            .find((input) => input.props.type === 'checkbox');
-        act(() => checkbox?.props.onChange({ target: { checked: false } }));
+        fireEvent.click(view.getByRole('checkbox', { checked: true }));
         expect(onChange.mock.lastCall?.[1]).toBeNull();
-        act(() => checkbox?.props.onChange({ target: { checked: true } }));
-        expect(onChange.mock.lastCall?.[1]).toBe('one');
-        act(() => view.root.findAllByType('button')[0]!.props.onClick());
+        fireEvent.click(view.getByRole('checkbox', { checked: false }));
+        expect(onChange.mock.lastCall?.[1]).toBe('two');
+        fireEvent.click(view.getByRole('button', { name: `Add ${kind}` }));
         expect(onChange.mock.lastCall?.[0]).toHaveLength(3);
-        act(() => view.root.findAllByType('button')[2]!.props.onClick());
+        fireEvent.click(view.getByRole('button', { name: `Remove ${kind} 2` }));
         expect(onChange.mock.lastCall).toEqual([[values[0]], 'one']);
         view.unmount();
     },
 );
 
 it('opens the photo chooser and reports selection, status and validation errors', () => {
-    const click = vi.fn();
     const onSelect = vi.fn();
-    const view = createWithAct(
+    const view = render(
         React.createElement(ContactPhotoControls, {
             onSelect,
             onRemove: vi.fn(),
@@ -139,24 +132,25 @@ it('opens the photo chooser and reports selection, status and validation errors'
             error: 'Wrong format',
             status: 'Uploaded',
         }),
-        { createNodeMock: () => ({ click }) },
     );
-    act(() => view.root.findAllByType('button')[0]!.props.onClick());
+    const input = view.container.querySelector('input[type=file]');
+    if (!(input instanceof HTMLInputElement)) throw new Error('Expected photo input');
+    const click = vi.spyOn(input, 'click');
+    fireEvent.click(view.getByRole('button', { name: 'Change image' }));
     expect(click).toHaveBeenCalledOnce();
-    const input = view.root.findByType('input');
     const file = new File(['image'], 'photo.png');
-    act(() => input.props.onChange({ target: { files: [file], value: 'photo.png' } }));
+    fireEvent.change(input, { target: { files: [file] } });
     expect(onSelect).toHaveBeenCalledWith(file);
-    act(() => input.props.onChange({ target: { files: [], value: '' } }));
+    fireEvent.change(input, { target: { files: [], value: '' } });
     expect(onSelect).toHaveBeenCalledOnce();
-    expect(view.root.findByType('output').children).toEqual(['Uploaded']);
-    expect(view.root.findByProps({ role: 'alert' }).children).toEqual(['Wrong format']);
+    expect(view.container.querySelector('output')?.textContent).toBe('Uploaded');
+    expect(view.getByRole('alert').textContent).toBe('Wrong format');
     view.unmount();
 });
 
 it('delegates contact number editing and disables saving controls', () => {
     const onNumberChange = vi.fn();
-    const view = createWithAct(
+    const view = render(
         React.createElement(PhoneContactEditor, {
             number: '',
             onNumberChange,
@@ -165,23 +159,19 @@ it('delegates contact number editing and disables saving controls', () => {
             saving: true,
         }),
     );
-    act(() =>
-        view.root.findByProps({ name: 'number' }).props.onChange({ target: { value: '123' } }),
-    );
+    fireEvent.change(view.getByLabelText('Phone number'), { target: { value: '123' } });
     expect(onNumberChange).toHaveBeenCalledWith('123');
-    expect(view.root.findByProps({ 'aria-label': 'Saving…' }).props.disabled).toBe(true);
+    expect(view.getByLabelText('Saving…').hasAttribute('disabled')).toBe(true);
     view.unmount();
 });
 
 it('renders actionable tiles, optional history content and pagination states', () => {
     const onClick = vi.fn();
-    const tile = createWithAct(
-        React.createElement(SimulatorScreenTile, { label: 'Open', onClick }),
-    );
-    act(() => tile.root.findByType('button').props.onClick());
+    const tile = render(React.createElement(SimulatorScreenTile, { label: 'Open', onClick }));
+    fireEvent.click(tile.getByRole('button'));
     expect(onClick).toHaveBeenCalledOnce();
     tile.unmount();
-    const detail = createWithAct(
+    const detail = render(
         React.createElement(PhoneHistoryDetail, {
             caller: 'Ada',
             timestamp: 'Now',
@@ -191,9 +181,7 @@ it('renders actionable tiles, optional history content and pagination states', (
             children: 'Summary',
         }),
     );
-    expect(detail.root.findByProps({ className: 'simulator-history-actions' }).children).toEqual([
-        'Call',
-    ]);
+    expect(detail.container.querySelector('.simulator-history-actions')?.textContent).toBe('Call');
     detail.unmount();
     for (const props of [
         { hasMore: false },
@@ -201,43 +189,42 @@ it('renders actionable tiles, optional history content and pagination states', (
         { hasMore: true, loading: true },
         { hasMore: true, disabled: true },
     ]) {
-        const view = createWithAct(
+        const view = render(
             React.createElement(PhoneHistoryPagination, {
                 loading: false,
                 ...props,
                 onLoadMore: vi.fn(),
             }),
         );
-        expect(view.root.findAllByType('button')).toHaveLength(props.hasMore ? 1 : 0);
+        expect(view.container.querySelectorAll('button')).toHaveLength(props.hasMore ? 1 : 0);
         view.unmount();
     }
 });
 
 it('renders a dialog and supplies default empty text without intercepting non-Enter keys', () => {
-    const dialog = createWithAct(
+    const dialog = render(
         React.createElement(SimulatorDialog, { open: true, children: 'Content' }),
     );
-    const preventCancel = vi.fn();
-    act(() => dialog.root.findByType('dialog').props.onCancel({ preventDefault: preventCancel }));
-    expect(preventCancel).toHaveBeenCalledOnce();
+    const cancel = new Event('cancel', { cancelable: true });
+    fireEvent(dialog.getByRole('dialog'), cancel);
+    expect(cancel.defaultPrevented).toBe(true);
     dialog.unmount();
-    const list = createWithAct(
-        React.createElement(SimulatorListGroup, { search: null, empty: true }),
-    );
-    expect(list.root.findByType('p').children.length).toBeGreaterThan(0);
+    const list = render(React.createElement(SimulatorListGroup, { search: null, empty: true }));
+    expect(list.container.querySelector('p')?.textContent.length).toBeGreaterThan(0);
     list.unmount();
     const submit = vi.fn();
-    const preventDefault = vi.fn();
-    const search = createWithAct(
+
+    const search = render(
         React.createElement(SimulatorSearchInput, {
             value: '',
             onChange: vi.fn(),
             onSubmit: submit,
         }),
     );
-    act(() => search.root.findByType('input').props.onKeyDown({ key: 'Escape', preventDefault }));
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true, bubbles: true });
+    fireEvent(search.getByRole('searchbox'), escape);
     expect(submit).not.toHaveBeenCalled();
-    expect(preventDefault).not.toHaveBeenCalled();
+    expect(escape.defaultPrevented).toBe(false);
     search.unmount();
 });
 

@@ -1,15 +1,15 @@
-import { createWithAct } from './reactTestRenderer.js';
+// @vitest-environment jsdom
+import { render, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { expect, it, vi } from 'vitest';
 import EmailMessageDetail from '../src/views/email/EmailMessageDetail.js';
-import { act } from './reactTestRenderer.js';
 
-it('dispatches supported email effects once without navigating', async () => {
+it('dispatches supported email effects once without navigating', () => {
     const onForward = vi.fn();
     const onDispose = vi.fn();
     const onBack = vi.fn();
     const onAction = vi.fn();
-    const renderer = createWithAct(
+    const renderer = render(
         React.createElement(EmailMessageDetail, {
             message: {
                 from: 'sender@example.test',
@@ -23,10 +23,8 @@ it('dispatches supported email effects once without navigating', async () => {
             onDispose,
         }),
     );
-    await act(async () => {
-        renderer.root.findByProps({ 'aria-label': 'Forward' }).props.onClick();
-        renderer.root.findByProps({ 'aria-label': 'Dispose' }).props.onClick();
-    });
+    fireEvent.click(renderer.getByLabelText('Forward'));
+    fireEvent.click(renderer.getByLabelText('Dispose'));
     expect(onForward).toHaveBeenCalledTimes(1);
     expect(onDispose).toHaveBeenCalledTimes(1);
     expect(onBack).not.toHaveBeenCalled();

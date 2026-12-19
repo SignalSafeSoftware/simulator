@@ -68,25 +68,11 @@ export function classNameContainsBootstrapToken(className: unknown): string | nu
     return null;
 }
 
-export function collectBootstrapViolations(node: {
-    props?: { className?: unknown; children?: unknown };
-    type?: unknown;
-    children?: unknown;
-}): string[] {
+export function collectBootstrapViolations(container: ParentNode): string[] {
     const violations: string[] = [];
-    const match = classNameContainsBootstrapToken(node.props?.className);
-    if (match) {
-        violations.push(String(match));
-    }
-    const childList = node.children ?? node.props?.children;
-    if (Array.isArray(childList)) {
-        for (const child of childList) {
-            if (child && typeof child === 'object') {
-                violations.push(...collectBootstrapViolations(child as typeof node));
-            }
-        }
-    } else if (childList && typeof childList === 'object') {
-        violations.push(...collectBootstrapViolations(childList as typeof node));
+    for (const element of container.querySelectorAll('[class]')) {
+        const match = classNameContainsBootstrapToken(element.getAttribute('class'));
+        if (match) violations.push(match);
     }
     return violations;
 }

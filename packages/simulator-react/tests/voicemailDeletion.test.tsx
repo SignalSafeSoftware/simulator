@@ -1,8 +1,9 @@
+// @vitest-environment jsdom
+import { render, fireEvent } from '@testing-library/react';
 import { updateSimulatorPayload } from '../src/datasource/datasource';
 import React from 'react';
 import { expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { TestRenderer, act } from './reactTestRenderer';
 import { createPayload } from './support/createPayload';
 import { getInitialSessionState } from '../src/state/simulatorSessionInitialState';
 import { simulatorSessionReducer } from '../src/state/simulatorSessionReducer';
@@ -46,7 +47,7 @@ it('deletes only the selected voicemail, returns to history and preserves the so
     ).toBe(state);
 });
 
-it('formats voicemail dates and wires an accessible delete icon to the selected id', async () => {
+it('formats voicemail dates and wires an accessible delete icon to the selected id', () => {
     const phone = mapPhone({
         calls: [
             {
@@ -65,20 +66,13 @@ it('formats voicemail dates and wires an accessible delete icon to the selected 
     expect(html).not.toContain('2026-11-18T15:11:28.000Z');
     expect(html).not.toContain('<pre');
     expect(html).toContain('Delete voicemail');
-    let renderer: ReturnType<typeof TestRenderer.create>;
-    await act(async () => {
-        renderer = TestRenderer.create(<>{selected.voicemail}</>);
-    });
-    await act(async () => {
-        renderer.root.findByProps({ 'aria-label': 'Delete voicemail' }).props.onClick();
-    });
+    const renderer = render(selected.voicemail);
+    fireEvent.click(renderer.getByLabelText('Delete voicemail'));
     expect(dispatch).toHaveBeenCalledWith({
         type: SimulatorDispatchActionType.DeleteVoicemail,
         entryId: 'b',
     });
-    await act(async () => {
-        renderer.unmount();
-    });
+    renderer.unmount();
 });
 
 it('removes a legacy singleton voicemail without removing unrelated history', () => {

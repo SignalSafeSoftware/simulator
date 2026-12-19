@@ -1,9 +1,9 @@
+// @vitest-environment jsdom
+import { render, act, fireEvent } from '@testing-library/react';
 import type { PhoneSimulatorShellProps } from '../src/shell/PhoneSimulatorShell.js';
 import type { SimulatorRenderContext } from '../src/screenRegistry/types.js';
-import type { ReactTestRenderer } from 'react-test-renderer';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { TestRenderer, act } from './reactTestRenderer';
 
 const mockState = vi.hoisted(() => ({
     latestShellProps: null as PhoneSimulatorShellProps | null,
@@ -84,86 +84,63 @@ function createState(overrides: Record<string, unknown> = {}): Record<string, un
 }
 
 describe('SimulatorWithSession', () => {
-    it('maps phone detail screens to the expected secondary menu tab', async () => {
-        let renderer: ReactTestRenderer | null = null;
+    it('maps phone detail screens to the expected secondary menu tab', () => {
         mockState.latestShellProps = null;
 
-        await act(async () => {
-            renderer = TestRenderer.create(
-                React.createElement(SimulatorWithSession, {
-                    state: createState({
-                        view: {
-                            activeApp: 'phone',
-                            showPrimaryMenu: false,
-                            phone: { screen: 'add_contact', stack: [], chosenIndex: null },
-                        },
-                    }) as never,
-                    dispatch: vi.fn(),
-                }),
-            );
-        });
+        render(
+            React.createElement(SimulatorWithSession, {
+                state: createState({
+                    view: {
+                        activeApp: 'phone',
+                        showPrimaryMenu: false,
+                        phone: { screen: 'add_contact', stack: [], chosenIndex: null },
+                    },
+                }) as never,
+                dispatch: vi.fn(),
+            }),
+        );
 
-        expect(renderer).not.toBeNull();
         const secondaryMenu = capturedSecondaryMenu();
         expect(secondaryMenu.activeId).toBe('contacts');
     });
 
-    it('uses the prior email stack entry as the secondary menu active item', async () => {
+    it('uses the prior email stack entry as the secondary menu active item', () => {
         mockState.latestShellProps = null;
 
-        await act(async () => {
-            TestRenderer.create(
-                React.createElement(SimulatorWithSession, {
-                    state: createState({
-                        view: {
-                            activeApp: 'email',
-                            showPrimaryMenu: false,
-                            email: { screen: 'detail', stack: ['outbox'], selectedMessageId: 'm1' },
-                        },
-                    }) as never,
-                    dispatch: vi.fn(),
-                }),
-            );
-        });
+        render(
+            React.createElement(SimulatorWithSession, {
+                state: createState({
+                    view: {
+                        activeApp: 'email',
+                        showPrimaryMenu: false,
+                        email: { screen: 'detail', stack: ['outbox'], selectedMessageId: 'm1' },
+                    },
+                }) as never,
+                dispatch: vi.fn(),
+            }),
+        );
 
         const secondaryMenu = capturedSecondaryMenu();
         expect(secondaryMenu.activeId).toBe('outbox');
     });
 
-    it('renders keyboard shortcuts in a native dialog when enabled and opened', async () => {
-        let renderer: ReactTestRenderer | null = null;
-        const originalDocument = globalThis.document;
-        (globalThis as Record<string, unknown>).document = {
-            addEventListener: vi.fn(),
-            removeEventListener: vi.fn(),
-        };
+    it('renders keyboard shortcuts in a native dialog when enabled and opened', () => {
+        const view = render(
+            React.createElement(SimulatorWithSession, {
+                state: createState() as never,
+                dispatch: vi.fn(),
+                developerTools: {
+                    enabled: true,
+                    sections: { shortcuts: true },
+                },
+            }),
+        );
 
-        try {
-            await act(async () => {
-                renderer = TestRenderer.create(
-                    React.createElement(SimulatorWithSession, {
-                        state: createState() as never,
-                        dispatch: vi.fn(),
-                        developerTools: {
-                            enabled: true,
-                            sections: { shortcuts: true },
-                        },
-                    }),
-                );
-            });
-
-            const root = renderer!.root;
-            await act(async () => {
-                root.findByProps({ 'aria-label': 'Keyboard shortcuts' }).props.onClick();
-            });
-
-            expect(root.findByType('dialog').props.open).toBe(true);
-            expect(root.findByType('dialog').props['aria-label']).toBe(
-                'Simulator keyboard shortcuts',
-            );
-        } finally {
-            (globalThis as Record<string, unknown>).document = originalDocument;
-        }
+        fireEvent.click(view.getByRole('button', { name: 'Keyboard shortcuts' }));
+        expect(view.getByRole('dialog', { name: 'Simulator keyboard shortcuts' })).toHaveProperty(
+            'open',
+            true,
+        );
     });
 
     it('ignores submit-form navigation when the current page target is missing and ignores invalid email selections', async () => {
@@ -171,33 +148,29 @@ describe('SimulatorWithSession', () => {
         const onSimulatorEvent = vi.fn();
         mockState.latestRenderContext = null;
 
-        await act(async () => {
-            TestRenderer.create(
-                React.createElement(SimulatorWithSession, {
-                    state: createState({
-                        payload: {
-                            browser: {
-                                pages: [{ id: 'landing', submitTargetPageId: 'missing-target' }],
-                                defaultPageId: 'landing',
-                            },
-                            email: {
-                                inbox: [
-                                    { id: 'm1', subject: 'Inbox', from: 'sender@example.test' },
-                                ],
-                                selectedMessageId: null,
-                                selectedMessage: null,
-                            },
+        render(
+            React.createElement(SimulatorWithSession, {
+                state: createState({
+                    payload: {
+                        browser: {
+                            pages: [{ id: 'landing', submitTargetPageId: 'missing-target' }],
+                            defaultPageId: 'landing',
                         },
-                        view: {
-                            activeApp: 'internet',
-                            internet: { screen: 'landing', stack: [] },
+                        email: {
+                            inbox: [{ id: 'm1', subject: 'Inbox', from: 'sender@example.test' }],
+                            selectedMessageId: null,
+                            selectedMessage: null,
                         },
-                    }) as never,
-                    dispatch,
-                    onSimulatorEvent,
-                }),
-            );
-        });
+                    },
+                    view: {
+                        activeApp: 'internet',
+                        internet: { screen: 'landing', stack: [] },
+                    },
+                }) as never,
+                dispatch,
+                onSimulatorEvent,
+            }),
+        );
 
         const renderContext = capturedRenderContext();
 
