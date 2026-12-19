@@ -1,11 +1,12 @@
+// @vitest-environment jsdom
+import { render } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { mapEmail } from '../src/adapters/device/emailMapper';
 import EmailSimulatorView from '../src/views/email/EmailSimulatorView';
-import { TestRenderer, act } from './reactTestRenderer';
 
 describe('email message bodies', () => {
-    it('opens full content by identity in every folder without leaking selected detail', async () => {
+    it('opens full content by identity in every folder without leaking selected detail', () => {
         const messages = ['inbox', 'outbox', 'trash'].map((folder_id) => ({
             id: folder_id,
             folder_id,
@@ -31,24 +32,19 @@ describe('email message bodies', () => {
             links: messages[2]!.links,
         });
         for (const id of [null, 'inbox', 'outbox', 'trash']) {
-            let renderer: ReturnType<typeof TestRenderer.create>;
-            await act(async () => {
-                renderer = TestRenderer.create(
-                    React.createElement(EmailSimulatorView, {
-                        payload,
-                        screen: 'detail',
-                        selectedMessageId: id,
-                        onAction: vi.fn(),
-                        onSelectMessage: vi.fn(),
-                    }),
-                );
-            });
-            expect(
-                renderer!.root
-                    .findByProps({ className: 'prototype-message-body' })
-                    .children.join(''),
-            ).toBe(id == null || id === 'inbox' ? 'Explicit detail' : `Full ${id} body`);
-            await act(async () => renderer!.unmount());
+            const renderer = render(
+                React.createElement(EmailSimulatorView, {
+                    payload,
+                    screen: 'detail',
+                    selectedMessageId: id,
+                    onAction: vi.fn(),
+                    onSelectMessage: vi.fn(),
+                }),
+            );
+            expect(renderer.container.querySelector('.prototype-message-body')?.textContent).toBe(
+                id == null || id === 'inbox' ? 'Explicit detail' : `Full ${id} body`,
+            );
+            renderer.unmount();
         }
     });
 

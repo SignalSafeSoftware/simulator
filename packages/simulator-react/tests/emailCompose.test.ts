@@ -1,7 +1,6 @@
-import type { ReactTestRenderer } from 'react-test-renderer';
+// @vitest-environment jsdom
+import { render, fireEvent, act } from '@testing-library/react';
 import { createElement } from 'react';
-import TestRenderer from 'react-test-renderer';
-import { act } from 'react-test-renderer';
 import { expect, it, vi } from 'vitest';
 import EmailComposeView from '../src/views/email/EmailComposeView.js';
 
@@ -18,28 +17,25 @@ it('keeps controlled Bcc and body on failure and clears only after success', asy
         .mockResolvedValueOnce(undefined);
     const onDraftChange = vi.fn();
     const onCancel = vi.fn();
-    let view: ReactTestRenderer;
+    const view = render(
+        createElement(EmailComposeView, { draft, onSend, onDraftChange, onCancel }),
+    );
     await act(async () => {
-        view = TestRenderer.create(
-            createElement(EmailComposeView, { draft, onSend, onDraftChange, onCancel }),
-        );
+        fireEvent.click(view.getByLabelText('Send'));
     });
-    await act(async () => {
-        view!.root.findByType('form').props.onSubmit({ preventDefault() {} });
-    });
-    expect(view!.root.findByProps({ role: 'alert' }).props.children).toBe('Delivery unavailable');
+    expect(view.getByRole('alert').textContent).toBe('Delivery unavailable');
     expect(onDraftChange).not.toHaveBeenCalled();
     expect(onCancel).not.toHaveBeenCalled();
     await act(async () => {
-        view!.root.findByType('form').props.onSubmit({ preventDefault() {} });
+        fireEvent.click(view.getByLabelText('Send'));
     });
     expect(onSend).toHaveBeenLastCalledWith(draft);
     expect(onDraftChange).toHaveBeenCalledWith({ to: '', bcc: '', subject: '', body: '' });
     expect(onCancel).toHaveBeenCalledOnce();
-    await act(async () => view!.unmount());
+    view.unmount();
 });
 
-it('ignores unsupported shared CC edits while retaining supported draft updates', async () => {
+it('ignores unsupported shared CC edits while retaining supported draft updates', () => {
     const draft = {
         to: 'to@example.test',
         cc: 'existing@example.test',
@@ -49,32 +45,21 @@ it('ignores unsupported shared CC edits while retaining supported draft updates'
     };
     const original = JSON.stringify(draft);
     const onDraftChange = vi.fn();
-    let view: ReactTestRenderer;
-    await act(async () => {
-        view = TestRenderer.create(
-            createElement(EmailComposeView, {
-                draft,
-                onDraftChange,
-                onSend: vi.fn(),
-                onCancel: vi.fn(),
-            }),
-        );
-    });
-    await act(async () => {
-        view!.root
-            .findByProps({ 'aria-label': 'CC' })
-            .props.onChange({ target: { value: 'ignored@example.test' } });
-    });
+    const view = render(
+        createElement(EmailComposeView, {
+            draft,
+            onDraftChange,
+            onSend: vi.fn(),
+            onCancel: vi.fn(),
+        }),
+    );
+    fireEvent.change(view.getByLabelText('CC'), { target: { value: 'ignored@example.test' } });
     expect(onDraftChange).not.toHaveBeenCalled();
-    await act(async () => {
-        view!.root
-            .findByProps({ 'aria-label': 'BCC' })
-            .props.onChange({ target: { value: 'private@example.test' } });
-    });
+    fireEvent.change(view.getByLabelText('BCC'), { target: { value: 'private@example.test' } });
     expect(onDraftChange).toHaveBeenCalledExactlyOnceWith({
         ...draft,
         bcc: 'private@example.test',
     });
     expect(JSON.stringify(draft)).toBe(original);
-    await act(async () => view!.unmount());
+    view.unmount();
 });

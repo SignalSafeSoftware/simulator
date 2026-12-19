@@ -1,3 +1,4 @@
+import { fireEvent } from '@testing-library/react';
 import { createPayload } from '../support/createPayload.js';
 import type { SimulatorTemplatePayload } from '../../src/types/session';
 
@@ -21,4 +22,10 @@ export function payload(overrides: Partial<SimulatorTemplatePayload>): Simulator
         home: null,
         ...overrides,
     });
+}
+
+export function submitForm(container: HTMLElement) {
+    const form = container.querySelector('form');
+    if (!form) throw new Error('Expected a form');
+    fireEvent.submit(form);
 }

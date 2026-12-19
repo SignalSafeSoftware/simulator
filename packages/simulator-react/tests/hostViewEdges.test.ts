@@ -1,20 +1,17 @@
-import { createWithAct } from './reactTestRenderer.js';
+// @vitest-environment jsdom
+import { act, fireEvent, render, renderHook } from '@testing-library/react';
 import React from 'react';
-import { act } from 'react-test-renderer';
 import { expect, it, vi } from 'vitest';
 import { SimulatorCapabilitiesContext } from '../src/contract/capabilities';
 import { getInitialSessionState } from '../src/state/simulatorSessionInitialState.js';
-import {
-    useSimulatorSessionHandlers,
-    type UseSimulatorSessionHandlersResult,
-} from '../src/hooks/useSimulatorSessionHandlers';
+import { useSimulatorSessionHandlers } from '../src/hooks/useSimulatorSessionHandlers';
 import { SimulatorActions } from '../src/actions/simulatorActions.js';
-import { payload } from './support/hostEdgesSupport';
+import { payload, submitForm } from './support/hostEdgesSupport';
 
 it('hides disabled developer controls and returns from contact detail to the list', async () => {
     const { default: Controls } =
         await import('../src/developer-tools/SimulatorDeveloperControlsBar.js');
-    const controls = createWithAct(
+    const controls = render(
         React.createElement(Controls, {
             showSnapshotExport: false,
             showNavGraph: false,
@@ -28,23 +25,18 @@ it('hides disabled developer controls and returns from contact detail to the lis
             onToggleShortcutsHelp: vi.fn(),
         }),
     );
-    expect(controls.toJSON()).toBeNull();
+    expect(controls.container.childElementCount).toBe(0);
     controls.unmount();
     const { default: Contacts } = await import('../src/views/contacts/ContactsView.js');
-    const contacts = createWithAct(
+    const contacts = render(
         React.createElement(Contacts, {
             contacts: [{ id: 'one', displayName: 'Ada' }],
             onBack: vi.fn(),
             initialSelectedContactId: 'one',
         }),
     );
-    act(() =>
-        contacts.root
-            .findAllByType('button')
-            .find((button) => button.props['aria-label'] === 'Back to list')
-            ?.props.onClick(),
-    );
-    expect(contacts.root.findAllByType('input').length).toBeGreaterThan(0);
+    fireEvent.click(contacts.getByRole('button', { name: 'Back to list' }));
+    expect(contacts.container.querySelector('input')).not.toBeNull();
     contacts.unmount();
 });
 it('renders custom URL highlighting without losing surrounding address text', async () => {
@@ -96,7 +88,7 @@ it('labels a selected trash message with its folder', async () => {
 });
 it('falls back from a failed conversation avatar and exposes loading status', async () => {
     const { default: Sms } = await import('../src/views/messages/SmsSimulatorView.js');
-    const view = createWithAct(
+    const view = render(
         React.createElement(Sms, {
             payload: {
                 thread: { messages: [] },
@@ -109,13 +101,9 @@ it('falls back from a failed conversation avatar and exposes loading status', as
             onRevealNext: vi.fn(),
         }),
     );
-    act(() => view.root.findByType('img').props.onError());
-    expect(view.root.findAllByType('img')).toHaveLength(0);
-    expect(
-        view.root
-            .findAllByType('output')
-            .some((output) => output.children.includes('Fetching messages')),
-    ).toBe(true);
+    fireEvent.error(view.getByAltText(''));
+    expect(view.container.querySelectorAll('img')).toHaveLength(0);
+    expect(view.getByText('Fetching messages', { selector: 'output' })).toBeDefined();
     view.unmount();
 });
 it.each(['phone', 'email'] as const)(
@@ -133,19 +121,18 @@ it.each(['phone', 'email'] as const)(
         );
         state.view.showPrimaryMenu = false;
         const dispatch = vi.fn();
-        let menu: ReturnType<typeof useSimulatorSecondaryMenu>;
-        function Harness() {
-            menu = useSimulatorSecondaryMenu(
+        const view = renderHook(() =>
+            useSimulatorSecondaryMenu(
                 state.view,
                 dispatch,
                 getSimulatorCapabilities(state.payload).phone,
-            );
-            return null;
-        }
-        const view = createWithAct(React.createElement(Harness));
-        act(() => menu?.onSelect('back'));
+            ),
+        );
+        const menu = view.result.current;
+        if (!menu) throw new Error('Missing secondary menu');
+        act(() => menu.onSelect('back'));
         expect(dispatch).not.toHaveBeenCalled();
-        act(() => menu?.onSecondaryBack());
+        act(() => menu.onSecondaryBack());
         expect(dispatch).toHaveBeenCalledWith({ type: 'BACK' });
         view.unmount();
     },
@@ -153,13 +140,10 @@ it.each(['phone', 'email'] as const)(
 it('ignores selection in an unconfigured email app', () => {
     const state = getInitialSessionState(payload({ channel: 'email' }));
     const dispatch = vi.fn();
-    let handlers: UseSimulatorSessionHandlersResult | undefined;
-    function Harness() {
-        handlers = useSimulatorSessionHandlers({ state, stateRef: { current: state }, dispatch });
-        return null;
-    }
-    const view = createWithAct(React.createElement(Harness));
-    act(() => handlers?.handleSelectEmail('missing'));
+    const view = renderHook(() =>
+        useSimulatorSessionHandlers({ state, stateRef: { current: state }, dispatch }),
+    );
+    act(() => view.result.current.handleSelectEmail('missing'));
     expect(dispatch).not.toHaveBeenCalled();
     view.unmount();
 });
@@ -189,20 +173,17 @@ it('navigates to a configured form target without an event observer', () => {
     );
     state.view.internet.screen = 'form';
     const dispatch = vi.fn();
-    let handlers: UseSimulatorSessionHandlersResult | undefined;
-    function Harness() {
-        handlers = useSimulatorSessionHandlers({ state, stateRef: { current: state }, dispatch });
-        return null;
-    }
-    const view = createWithAct(React.createElement(Harness));
-    act(() => handlers?.handleAction(SimulatorActions.submitForm()));
+    const view = renderHook(() =>
+        useSimulatorSessionHandlers({ state, stateRef: { current: state }, dispatch }),
+    );
+    act(() => view.result.current.handleAction(SimulatorActions.submitForm()));
     expect(dispatch).toHaveBeenCalledWith({ type: 'BROWSER_SCREEN', screen: 'done' });
     view.unmount();
 });
 it('blocks SMS replies while showing a host-provided reason', async () => {
     const { default: Sms } = await import('../src/views/messages/SmsSimulatorView.js');
     const onAction = vi.fn();
-    const view = createWithAct(
+    const view = render(
         React.createElement(
             SimulatorCapabilitiesContext.Provider,
             { value: { sendMessage: { state: 'unavailable', reason: 'Offline' } } },
@@ -215,11 +196,8 @@ it('blocks SMS replies while showing a host-provided reason', async () => {
             }),
         ),
     );
-    expect(
-        view.root.findAllByType('output').some((output) => output.children.includes('Offline')),
-    ).toBe(true);
-    const form = view.root.findByType('form');
-    act(() => form.props.onSubmit({ preventDefault() {} }));
+    expect(view.getByText('Offline', { selector: 'output' })).toBeDefined();
+    submitForm(view.container);
     expect(onAction).not.toHaveBeenCalled();
     view.unmount();
 });
@@ -232,23 +210,20 @@ it('does not report copied state when clipboard support is absent or writing is 
         { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('Denied')) } },
     ]) {
         vi.stubGlobal('navigator', navigator);
-        let controls: ReturnType<typeof useSimulatorDeveloperControls> | undefined;
-        function Harness() {
-            controls = useSimulatorDeveloperControls({
+        const view = renderHook(() =>
+            useSimulatorDeveloperControls({
                 state,
                 stateRef: { current: state },
                 dispatch: vi.fn(),
-            });
-            return null;
-        }
-        const view = createWithAct(React.createElement(Harness));
+            }),
+        );
         try {
             await act(async () => {
-                controls?.exports.handleCopySnapshot();
-                controls?.exports.handleCopyNavGraph();
+                view.result.current.exports.handleCopySnapshot();
+                view.result.current.exports.handleCopyNavGraph();
             });
-            expect(controls?.exports.snapshotCopied).toBe(false);
-            expect(controls?.exports.graphCopied).toBe(false);
+            expect(view.result.current.exports.snapshotCopied).toBe(false);
+            expect(view.result.current.exports.graphCopied).toBe(false);
         } finally {
             view.unmount();
             vi.unstubAllGlobals();
@@ -258,34 +233,28 @@ it('does not report copied state when clipboard support is absent or writing is 
 it('removes the keyboard listener on unmount and ignores unrelated keys', async () => {
     const { useSimulatorDeveloperControls } =
         await import('../src/developer-tools/useSimulatorDeveloperControls.js');
-    const addEventListener = vi.fn();
-    const removeEventListener = vi.fn();
-    vi.stubGlobal('document', { addEventListener, removeEventListener });
+    const addEventListener = vi.spyOn(document, 'addEventListener');
+    const removeEventListener = vi.spyOn(document, 'removeEventListener');
     const state = getInitialSessionState(payload({}));
     const dispatch = vi.fn();
     const developerTools = { preset: 'preview' } as const;
     const stateRef = { current: state };
-    function Harness() {
-        useSimulatorDeveloperControls({ state, stateRef, dispatch, developerTools });
-        return null;
-    }
-    let view: ReturnType<typeof createWithAct> | undefined;
     try {
-        act(() => {
-            view = createWithAct(React.createElement(Harness));
-        });
-        const callback: unknown = addEventListener.mock.calls[0]?.[1];
-        if (typeof callback !== 'function') throw new Error('Keyboard listener not installed');
-        const preventDefault = vi.fn();
-        const stopPropagation = vi.fn();
-        act(() => callback({ key: 'z', target: null, preventDefault, stopPropagation }));
+        const view = renderHook(() =>
+            useSimulatorDeveloperControls({ state, stateRef, dispatch, developerTools }),
+        );
+        const callback = addEventListener.mock.calls.find(([type]) => type === 'keydown')?.[1];
+        expect(callback).toBeTypeOf('function');
+        const key = new KeyboardEvent('keydown', { key: 'z', cancelable: true });
+        const stopPropagation = vi.spyOn(key, 'stopPropagation');
+        fireEvent(document, key);
         expect(dispatch).not.toHaveBeenCalled();
         expect(stopPropagation).not.toHaveBeenCalled();
-        act(() => view?.unmount());
+        view.unmount();
         expect(removeEventListener).toHaveBeenCalledWith('keydown', callback, true);
     } finally {
-        view?.unmount();
-        vi.unstubAllGlobals();
+        addEventListener.mockRestore();
+        removeEventListener.mockRestore();
     }
 });
 it('keeps stable history rows on prepend without scenario reveal timers', async () => {
@@ -310,22 +279,20 @@ it('keeps stable history rows on prepend without scenario reveal timers', async 
             onAction: vi.fn(),
             showReplyBox: false,
         };
-        const view = createWithAct(React.createElement(Sms, props));
-        const row = view.root.findAllByType('li')[0];
-        act(() =>
-            view.update(
-                React.createElement(Sms, {
-                    ...props,
-                    payload: {
-                        ...props.payload,
-                        thread: {
-                            messages: [{ ...message, id: 'older', text: 'Older message' }, message],
-                        },
+        const view = render(React.createElement(Sms, props));
+        const row = view.getAllByRole('listitem')[0];
+        view.rerender(
+            React.createElement(Sms, {
+                ...props,
+                payload: {
+                    ...props.payload,
+                    thread: {
+                        messages: [{ ...message, id: 'older', text: 'Older message' }, message],
                     },
-                }),
-            ),
+                },
+            }),
         );
-        expect(view.root.findAllByType('li')[1]).toBe(row);
+        expect(view.getAllByRole('listitem')[1]).toBe(row);
         act(() => {
             vi.runAllTimers();
         });
@@ -337,25 +304,23 @@ it('keeps stable history rows on prepend without scenario reveal timers', async 
 });
 it('keeps existing list rows mounted while announcing continuation', async () => {
     const { SimulatorListGroup } = await import('../src/ui/lists/SimulatorListGroup.js');
-    const view = createWithAct(
+    const view = render(
         React.createElement(
             SimulatorListGroup,
             { search: null },
             React.createElement('button', null, 'Retained row'),
         ),
     );
-    const row = view.root.findByType('button');
-    act(() =>
-        view.update(
-            React.createElement(
-                SimulatorListGroup,
-                { search: null, loadingMore: true },
-                React.createElement('button', null, 'Retained row'),
-            ),
+    const row = view.getByRole('button', { name: 'Retained row' });
+    view.rerender(
+        React.createElement(
+            SimulatorListGroup,
+            { search: null, loadingMore: true },
+            React.createElement('button', null, 'Retained row'),
         ),
     );
-    expect(view.root.findByType('button')).toBe(row);
-    expect(view.root.findByType('section').props['aria-busy']).toBe(true);
-    expect(view.root.findByType('output')).toHaveProperty('props');
+    expect(view.getByRole('button', { name: 'Retained row' })).toBe(row);
+    expect(view.container.querySelector('section')?.getAttribute('aria-busy')).toBe('true');
+    expect(view.getByRole('status')).toBeDefined();
     view.unmount();
 });

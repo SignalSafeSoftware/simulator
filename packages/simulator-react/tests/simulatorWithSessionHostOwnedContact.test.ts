@@ -1,6 +1,7 @@
-import type { ReactTestInstance, ReactTestRenderer } from 'react-test-renderer';
+// @vitest-environment jsdom
+import { render, fireEvent } from '@testing-library/react';
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { getInitialSessionState } from '../src/state/simulatorSessionInitialState.js';
 import {
@@ -8,7 +9,6 @@ import {
     SIM_PHONE_CONTACT_ROW,
 } from '../src/ui/styles/semanticSimulatorClasses';
 import { minimalPhoneWorld } from './support/fixtureWorlds';
-import { TestRenderer, act } from './reactTestRenderer';
 
 vi.mock('../src/shell/PhoneSimulatorShell.js', () => ({
     default: ({ children }: { children?: React.ReactNode }) =>
@@ -21,45 +21,8 @@ vi.mock('../src/developer-tools/SimulatorDeveloperToolsPanel.js', () => ({
 
 import SimulatorWithSession from '../src/SimulatorWithSession';
 
-function findWithClass(root: ReactTestInstance, className: string): ReactTestInstance | null {
-    const nodes = root.findAll(
-        (node) =>
-            typeof node.props.className === 'string' && node.props.className.includes(className),
-        { deep: true },
-    );
-    return nodes[0] ?? null;
-}
-
-function clickContactRow(root: ReactTestInstance, displayName: string): void {
-    const row = root
-        .findAll(
-            (node) =>
-                node.type === 'button' &&
-                typeof node.props.className === 'string' &&
-                node.props.className.includes(SIM_PHONE_CONTACT_ROW),
-            { deep: true },
-        )
-        .find((node) => {
-            const spans = node.findAllByType('span', { deep: true });
-            return spans.some((span) => span.children.includes(displayName));
-        });
-    if (row == null) {
-        throw new Error(`Contact row not found: ${displayName}`);
-    }
-    act(() => {
-        row.props.onClick();
-    });
-}
-
 describe('SimulatorWithSession host-owned phone contact detail', () => {
-    let renderer: ReactTestRenderer | null = null;
-
-    afterEach(() => {
-        renderer?.unmount();
-        renderer = null;
-    });
-
-    it('passes hostOwnsPhoneContactDetail and onPhoneContactOpen to ContactsView on phone contacts screen', async () => {
+    it('passes hostOwnsPhoneContactDetail and onPhoneContactOpen to ContactsView on phone contacts screen', () => {
         const onPhoneContactOpen = vi.fn();
         const onSimulatorEvent = vi.fn();
         const dispatch = vi.fn();
@@ -68,19 +31,19 @@ describe('SimulatorWithSession host-owned phone contact detail', () => {
         state.view.phone.screen = 'contacts';
         state.view.showPrimaryMenu = true;
 
-        await act(async () => {
-            renderer = TestRenderer.create(
-                React.createElement(SimulatorWithSession, {
-                    state,
-                    dispatch,
-                    onSimulatorEvent,
-                    hostOwnsPhoneContactDetail: true,
-                    onPhoneContactOpen,
-                }),
-            );
-        });
+        const view = render(
+            React.createElement(SimulatorWithSession, {
+                state,
+                dispatch,
+                onSimulatorEvent,
+                hostOwnsPhoneContactDetail: true,
+                onPhoneContactOpen,
+            }),
+        );
 
-        clickContactRow(renderer!.root, 'IT Helpdesk');
+        const row = view.getByRole('button', { name: /IT Helpdesk/ });
+        expect(row.classList.contains(SIM_PHONE_CONTACT_ROW)).toBe(true);
+        fireEvent.click(row);
 
         expect(onPhoneContactOpen).toHaveBeenCalledWith(
             expect.objectContaining({
@@ -90,7 +53,7 @@ describe('SimulatorWithSession host-owned phone contact detail', () => {
                 contact: expect.objectContaining({ id: 'c1', displayName: 'IT Helpdesk' }),
             }),
         );
-        expect(findWithClass(renderer!.root, SIM_PHONE_CONTACT_DETAIL)).toBeNull();
+        expect(view.container.querySelector('.' + SIM_PHONE_CONTACT_DETAIL)).toBeNull();
         expect(onSimulatorEvent).toHaveBeenCalled();
     });
 });

@@ -1,215 +1,44 @@
-import type { ReactTestRenderer } from 'react-test-renderer';
+// @vitest-environment jsdom
+import { render, act, fireEvent } from '@testing-library/react';
 import React from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TestRenderer, act } from './reactTestRenderer';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createState, mockState } from './support/withSessionSupport';
 import SimulatorWithSession from '../src/SimulatorWithSession';
-import { createState, flattenText } from './support/withSessionSupport';
-
-const mockState = vi.hoisted(() => ({
-    latestShellProps: null as null | Record<string, unknown>,
-    latestDeveloperPanelProps: null as null | Record<string, unknown>,
-    latestContactsProps: null as null | Record<string, unknown>,
-    lastRenderApp: null as null | string,
-    lastRenderContext: null as null | Record<string, unknown>,
-    keydownHandler: null as null | ((event: KeyboardEvent) => void),
-    writeText: vi.fn(() => Promise.resolve()),
-    buildSimulatorNavGraph: vi.fn(() => ({
-        entry: { app: 'email', screen: 'list' },
-        nodes: [{ id: 'email:list', app: 'email', screen: 'list' }],
-        edges: [{ from: 'email:list', to: 'internet:landing', action: 'click_link' }],
-        browserHasCycle: true,
-    })),
-    simulatorNavGraphToJson: vi.fn(() => '{"graph":true}'),
-    captureSimulatorSnapshot: vi.fn(() => ({ snapshot: true })),
-    snapshotToJson: vi.fn(() => '{"snapshot":true}'),
-    focusSimulatorSearch: vi.fn(),
-    handleSimulatorKeyboard: vi.fn(
-        (
-            event: KeyboardEvent,
-            handlers: {
-                onBack: () => void;
-                onSwitchApp: (app: 'email' | 'messages' | 'internet' | 'phone' | 'home') => void;
-                onFocusSearch: () => void;
-            },
-        ) => {
-            if (event.key === 'b') {
-                handlers.onBack();
-                return { handled: true, showHelp: false };
-            }
-            if (event.key === 'm') {
-                handlers.onSwitchApp('messages');
-                return { handled: true, showHelp: false };
-            }
-            if (event.key === 'f') {
-                handlers.onFocusSearch();
-                return { handled: true, showHelp: false };
-            }
-            if (event.key === '?') {
-                return { handled: true, showHelp: true };
-            }
-            return { handled: false, showHelp: false };
-        },
-    ),
-}));
-
-vi.mock('../src/shell/PhoneSimulatorShell.js', () => ({
-    default: (props: Record<string, unknown>) => {
-        mockState.latestShellProps = props;
-        return props.children ?? null;
-    },
-}));
-
-vi.mock('../src/developer-tools/SimulatorDeveloperToolsPanel.js', () => ({
-    default: (props: Record<string, unknown>) => {
-        mockState.latestDeveloperPanelProps = props;
-        return null;
-    },
-}));
-
-vi.mock('../src/views/contacts/ContactsView.js', () => ({
-    default: (props: Record<string, unknown>) => {
-        mockState.latestContactsProps = props;
-        return null;
-    },
-}));
-
-vi.mock('../src/screenRegistry/registry.js', () => ({
-    renderActiveScreen: (app: string, ctx: Record<string, unknown>) => {
-        mockState.lastRenderApp = app;
-        mockState.lastRenderContext = ctx;
-        return null;
-    },
-}));
-
-vi.mock('../src/SimulatorErrorBoundary.js', () => ({
-    default: ({ children }: { children: React.ReactNode }) => children,
-}));
-
-vi.mock('../src/UnsupportedScreenFallback.js', () => ({
-    default: ({ app, screen }: { app: string; screen: string }) =>
-        React.createElement('div', { 'data-testid': 'unsupported-screen' }, `${app}:${screen}`),
-}));
-
-vi.mock('../src/utils/navigation/screenMetadata.js', () => ({
-    getScreenMetadata: () => ({ app: 'email', screen: 'list', label: 'Inbox' }),
-}));
-
-vi.mock('../src/utils/payload/simulatorCapabilities.js', () => ({
-    getSimulatorCapabilities: () => ({
-        phone: { dial: true, voicemail: true, directory: true },
-        home: { store: true, settings: true },
-    }),
-}));
-
-vi.mock('../src/utils/navigation/phoneLocalNavItems.js', () => ({
-    getPhoneLocalNavItems: () => [
-        { id: 'history', label: 'History', icon: 'H' },
-        { id: 'contacts', label: 'Contacts', icon: 'C' },
-        { id: 'dial', label: 'Dial', icon: 'D' },
-        { id: 'back', label: 'Back', icon: 'B' },
-    ],
-}));
-
-vi.mock('../src/utils/telemetry/simulatorSnapshot.js', () => ({
-    captureSimulatorSnapshot: mockState.captureSimulatorSnapshot,
-    snapshotToJson: mockState.snapshotToJson,
-}));
-
-vi.mock('../src/utils/navigation/simulatorNavGraph.js', () => ({
-    buildSimulatorNavGraph: mockState.buildSimulatorNavGraph,
-    simulatorNavGraphToJson: mockState.simulatorNavGraphToJson,
-}));
-
-vi.mock('../src/utils/navigation/simulatorKeyboardCommands.js', () => ({
-    handleSimulatorKeyboard: mockState.handleSimulatorKeyboard,
-    focusSimulatorSearch: () => mockState.focusSimulatorSearch(),
-    SIMULATOR_KEYBOARD_COMMANDS: [{ keys: '?', description: 'Show shortcuts' }],
-}));
-
-function flushPromises(): Promise<void> {
-    return Promise.resolve();
-}
 
 describe('SimulatorWithSession shell interactions', () => {
-    const originalDocument = globalThis.document;
-    const originalNavigator = globalThis.navigator;
-
-    beforeEach(() => {
-        mockState.latestShellProps = null;
-        mockState.latestDeveloperPanelProps = null;
-        mockState.latestContactsProps = null;
-        mockState.lastRenderApp = null;
-        mockState.lastRenderContext = null;
-        mockState.keydownHandler = null;
-        mockState.writeText.mockClear();
-        mockState.buildSimulatorNavGraph.mockClear();
-        mockState.simulatorNavGraphToJson.mockClear();
-        mockState.captureSimulatorSnapshot.mockClear();
-        mockState.snapshotToJson.mockClear();
-        mockState.focusSimulatorSearch.mockClear();
-        mockState.handleSimulatorKeyboard.mockClear();
-        vi.useFakeTimers();
-
-        (globalThis as Record<string, unknown>).document = {
-            addEventListener: (_type: string, handler: (event: KeyboardEvent) => void) => {
-                mockState.keydownHandler = handler;
-            },
-            removeEventListener: vi.fn(),
-        };
-        Object.defineProperty(globalThis, 'navigator', {
-            configurable: true,
-            value: {
-                clipboard: {
-                    writeText: mockState.writeText,
-                },
-            },
-        });
-    });
-
     afterEach(() => {
         vi.useRealTimers();
-        (globalThis as Record<string, unknown>).document = originalDocument;
-        Object.defineProperty(globalThis, 'navigator', {
-            configurable: true,
-            value: originalNavigator,
-        });
+        vi.unstubAllGlobals();
     });
 
     it('dispatches and emits events for shell channel changes and render-context callbacks', async () => {
         const dispatch = vi.fn();
         const onSimulatorEvent = vi.fn();
-        let renderer: ReactTestRenderer | null = null;
-
-        await act(async () => {
-            renderer = TestRenderer.create(
-                React.createElement(SimulatorWithSession, {
-                    state: createState({
-                        view: {
-                            activeApp: 'phone',
-                            phone: { screen: 'history', stack: [], chosenIndex: null },
-                            messages: { screen: 'threads', stack: [], visibleCount: 0 },
-                        },
-                    }),
-                    dispatch,
-                    onSimulatorEvent,
+        render(
+            React.createElement(SimulatorWithSession, {
+                state: createState({
+                    view: {
+                        activeApp: 'phone',
+                        phone: { screen: 'history', stack: [], chosenIndex: null },
+                        messages: { screen: 'threads', stack: [], visibleCount: 0 },
+                    },
                 }),
-            );
-        });
+                dispatch,
+                onSimulatorEvent,
+            }),
+        );
 
-        expect(renderer).not.toBeNull();
         expect(mockState.latestShellProps).not.toBeNull();
         expect(mockState.lastRenderApp).toBe('phone');
         expect(mockState.lastRenderContext).not.toBeNull();
 
         await act(async () => {
-            (mockState.latestShellProps!.onChannelChange as (channel: string) => void)('sms');
-            (mockState.lastRenderContext!.onSmsRevealNext as () => void)();
-            (mockState.lastRenderContext!.onSelectThread as (threadId: string) => void)('thread-1');
-            (mockState.lastRenderContext!.onOpenContactFromPhone as (contactId: string) => void)(
-                'c1',
-            );
-            (mockState.lastRenderContext!.onSelectEmail as (messageId: string) => void)('missing');
-            (mockState.lastRenderContext!.onSelectEmail as (messageId: string) => void)('m1');
+            mockState.latestShellProps?.onChannelChange('sms');
+            mockState.lastRenderContext?.onSmsRevealNext();
+            mockState.lastRenderContext?.onSelectThread('thread-1');
+            mockState.lastRenderContext?.onOpenContactFromPhone?.('c1');
+            mockState.lastRenderContext?.onSelectEmail('missing');
+            mockState.lastRenderContext?.onSelectEmail('m1');
         });
 
         expect(dispatch).toHaveBeenCalledWith({ type: 'SWITCH_APP', app: 'messages' });
@@ -233,51 +62,50 @@ describe('SimulatorWithSession shell interactions', () => {
     it('handles submit-form navigation, secondary menus, developer controls, and keyboard shortcuts', async () => {
         const dispatch = vi.fn();
         const onSimulatorEvent = vi.fn();
-        let renderer: ReactTestRenderer | null = null;
+        vi.useFakeTimers();
+        vi.stubGlobal('navigator', { clipboard: { writeText: mockState.writeText } });
 
-        await act(async () => {
-            renderer = TestRenderer.create(
-                React.createElement(SimulatorWithSession, {
-                    state: createState({
-                        view: {
-                            activeApp: 'phone',
-                            showPrimaryMenu: false,
-                            phone: { screen: 'dial', stack: [], chosenIndex: null },
-                            internet: { screen: 'landing', stack: [] },
-                        },
-                    }),
-                    dispatch,
-                    onSimulatorEvent,
-                    developerTools: {
-                        enabled: true,
-                        defaultExpanded: true,
-                        sections: {
-                            summary: true,
-                            reachability: true,
-                            timeline: true,
-                            navGraph: true,
-                            snapshotExport: true,
-                            shortcuts: true,
-                            runtimeIssues: true,
-                        },
+        const view = render(
+            React.createElement(SimulatorWithSession, {
+                state: createState({
+                    view: {
+                        activeApp: 'phone',
+                        showPrimaryMenu: false,
+                        phone: { screen: 'dial', stack: [], chosenIndex: null },
+                        internet: { screen: 'landing', stack: [] },
                     },
-                    developerToolsTimelineEntries: [
-                        {
-                            kind: 'session_started',
-                            timestamp: '2026-01-01T10:00:00Z',
-                            app: 'phone',
-                            screen: 'dial',
-                        },
-                    ] as never,
-                    developerToolsRuntimeIssues: [
-                        { severity: 'warning', message: 'Issue', node_id: 'start' },
-                    ] as never,
                 }),
-            );
-        });
+                dispatch,
+                onSimulatorEvent,
+                developerTools: {
+                    enabled: true,
+                    defaultExpanded: true,
+                    sections: {
+                        summary: true,
+                        reachability: true,
+                        timeline: true,
+                        navGraph: true,
+                        snapshotExport: true,
+                        shortcuts: true,
+                        runtimeIssues: true,
+                    },
+                },
+                developerToolsTimelineEntries: [
+                    {
+                        kind: 'session_started',
+                        timestamp: '2026-01-01T10:00:00Z',
+                        app: 'phone',
+                        screen: 'dial',
+                    },
+                ],
+                developerToolsRuntimeIssues: [
+                    { severity: 'warning', message: 'Issue', node_id: 'start' },
+                ],
+            }),
+        );
 
         await act(async () => {
-            (mockState.lastRenderContext!.onAction as (action: Record<string, unknown>) => void)({
+            mockState.lastRenderContext?.onAction({
                 type: 'submit_form',
                 submitMetadata: { clicked: true },
             });
@@ -291,10 +119,11 @@ describe('SimulatorWithSession shell interactions', () => {
             expect.arrayContaining(['form_submitted', 'screen_viewed']),
         );
 
-        const secondaryMenu = mockState.latestShellProps!.secondaryMenu as Record<string, unknown>;
+        const secondaryMenu = mockState.latestShellProps?.secondaryMenu;
+        if (!secondaryMenu) throw new Error('Missing secondary menu');
         await act(async () => {
-            (secondaryMenu.onSelect as (id: string) => void)('contacts');
-            (secondaryMenu.onSecondaryBack as () => void)();
+            secondaryMenu.onSelect('contacts');
+            secondaryMenu.onSecondaryBack();
         });
         expect(dispatch).toHaveBeenCalledWith({
             type: 'NAV_LOCAL',
@@ -303,12 +132,12 @@ describe('SimulatorWithSession shell interactions', () => {
         });
         expect(dispatch).toHaveBeenCalledWith({ type: 'BACK' });
 
-        const root = renderer!.root;
         await act(async () => {
-            root.findByProps({ 'aria-label': 'Copy simulator snapshot for debug' }).props.onClick();
-            root.findByProps({ 'aria-label': 'Copy nav graph for debug' }).props.onClick();
-            root.findByProps({ 'aria-label': 'Keyboard shortcuts' }).props.onClick();
-            await flushPromises();
+            fireEvent.click(
+                view.getByRole('button', { name: 'Copy simulator snapshot for debug' }),
+            );
+            fireEvent.click(view.getByRole('button', { name: 'Copy nav graph for debug' }));
+            fireEvent.click(view.getByRole('button', { name: 'Keyboard shortcuts' }));
         });
         await act(async () => {
             vi.runAllTimers();
@@ -320,60 +149,28 @@ describe('SimulatorWithSession shell interactions', () => {
         expect(mockState.simulatorNavGraphToJson).toHaveBeenCalled();
         expect(mockState.writeText).toHaveBeenCalledWith('{"snapshot":true}');
         expect(mockState.writeText).toHaveBeenCalledWith('{"graph":true}');
-        expect(flattenText(renderer!.toJSON())).toContain(
+        expect(view.container.textContent).toContain(
             'Nav graph: 1 nodes, 1 edges, entry email:list, browser has cycle',
         );
-        expect(root.findByType('dialog').props.open).toBe(true);
+        expect(view.getByRole('dialog')).toHaveProperty('open', true);
 
-        const keyboardEvent = {
-            key: '?',
-            preventDefault: vi.fn(),
-            stopPropagation: vi.fn(),
-        } as unknown as KeyboardEvent;
-        await act(async () => {
-            mockState.keydownHandler?.(keyboardEvent);
-        });
+        const keyboardEvent = new KeyboardEvent('keydown', { key: '?', cancelable: true });
+        const stopPropagation = vi.spyOn(keyboardEvent, 'stopPropagation');
+        fireEvent(document, keyboardEvent);
         expect(mockState.handleSimulatorKeyboard).toHaveBeenCalled();
-        expect(keyboardEvent.preventDefault).toHaveBeenCalled();
-        expect(keyboardEvent.stopPropagation).toHaveBeenCalled();
+        expect(keyboardEvent.defaultPrevented).toBe(true);
+        expect(stopPropagation).toHaveBeenCalled();
 
-        const switchEvent = {
-            key: 'm',
-            preventDefault: vi.fn(),
-            stopPropagation: vi.fn(),
-        } as unknown as KeyboardEvent;
-        await act(async () => {
-            mockState.keydownHandler?.(switchEvent);
-        });
+        fireEvent.keyDown(document, { key: 'm' });
         expect(dispatch).toHaveBeenCalledWith({ type: 'SWITCH_APP', app: 'messages' });
 
-        const searchEvent = {
-            key: 'f',
-            preventDefault: vi.fn(),
-            stopPropagation: vi.fn(),
-        } as unknown as KeyboardEvent;
-        await act(async () => {
-            mockState.keydownHandler?.(searchEvent);
-        });
+        fireEvent.keyDown(document, { key: 'f' });
         expect(mockState.focusSimulatorSearch).toHaveBeenCalled();
 
-        const backEvent = {
-            key: 'b',
-            preventDefault: vi.fn(),
-            stopPropagation: vi.fn(),
-        } as unknown as KeyboardEvent;
-        await act(async () => {
-            mockState.keydownHandler?.(backEvent);
-        });
+        fireEvent.keyDown(document, { key: 'b' });
         expect(dispatch).toHaveBeenCalledWith({ type: 'BACK' });
 
-        const escapeEvent = {
-            key: 'Escape',
-            preventDefault: vi.fn(),
-        } as unknown as KeyboardEvent;
-        await act(async () => {
-            mockState.keydownHandler?.(escapeEvent);
-        });
-        expect(escapeEvent.preventDefault).toHaveBeenCalled();
+        expect(fireEvent.keyDown(document, { key: 'Escape' })).toBe(false);
+        expect(view.queryByRole('dialog')).toBeNull();
     });
 });

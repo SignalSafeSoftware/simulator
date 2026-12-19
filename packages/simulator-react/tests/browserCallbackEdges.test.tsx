@@ -1,17 +1,32 @@
 // @vitest-environment jsdom
+import { render, fireEvent } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import ScenarioBrowserWorkbench from '../src/apps/browser/ScenarioBrowserWorkbench';
 import BrowserWorkbench from '../src/apps/browser/BrowserWorkbench';
 import PhoneSimulatorView from '../src/views/phone/PhoneSimulatorView';
-import PhoneVoicemailView from '../src/views/phone/PhoneVoicemailView';
-import { renderWithAct, act } from './reactTestRenderer';
+import type { PhoneVoicemailViewProps } from '../src/views/phone/PhoneVoicemailView';
 import { createState } from './support/reducerSupport';
 import {
     BROWSER_ACTION_TYPE,
     BROWSER_ACTION_VERSION,
     type BrowserAction,
 } from '@signalsafe/simulator-core/apps/browserProtocol';
-it('validates workbench callbacks across absent pages and unresolved action targets', async () => {
+
+// Invalid messages cannot pass through the real browser sandbox.
+
+vi.mock('../src/apps/browser/BrowserWorkbench', () => ({ default: vi.fn(() => null) }));
+// The shared shell owns Back, so this view's contract has no local button.
+vi.mock('../src/views/phone/PhoneVoicemailView', () => ({
+    default: ({ onBack }: PhoneVoicemailViewProps) => <button onClick={onBack}>Back</button>,
+}));
+
+function workbenchCallbacks() {
+    const props = vi.mocked(BrowserWorkbench).mock.lastCall?.[0];
+    if (!props?.onAction || !props.onNavigate) throw new Error('Missing browser callbacks');
+    return { onAction: props.onAction, onNavigate: props.onNavigate };
+}
+
+it('validates workbench callbacks across absent pages and unresolved action targets', () => {
     const action = vi.fn();
     const page = {
         id: 'one',
@@ -23,10 +38,10 @@ it('validates workbench callbacks across absent pages and unresolved action targ
             { label: 'Same URL', href: 'https://example.test' },
         ],
     };
-    const renderer = await renderWithAct(
+    const renderer = render(
         <ScenarioBrowserWorkbench payload={null} screen='one' onAction={action} />,
     );
-    let child = renderer.root.findByType(BrowserWorkbench);
+    const absent = workbenchCallbacks();
     const message = (name: string, pageId = 'one'): BrowserAction => ({
         type: BROWSER_ACTION_TYPE,
         version: BROWSER_ACTION_VERSION,
@@ -36,34 +51,29 @@ it('validates workbench callbacks across absent pages and unresolved action targ
         event: 'click',
         values: {},
     });
-    await act(async () => {
-        child.props.onAction(message('unknown'));
-        child.props.onNavigate({ id: 'missing' });
-    });
+    absent.onAction(message('unknown'));
+    absent.onNavigate({ ...page, id: 'missing', html: '' });
     expect(action).not.toHaveBeenCalled();
-    await act(async () =>
-        renderer.update(
-            <ScenarioBrowserWorkbench
-                payload={{ defaultPageId: 'one', pages: [page] }}
-                screen='one'
-                onAction={action}
-            />,
-        ),
+    renderer.rerender(
+        <ScenarioBrowserWorkbench
+            payload={{ defaultPageId: 'one', pages: [page] }}
+            screen='one'
+            onAction={action}
+        />,
     );
-    child = renderer.root.findByType(BrowserWorkbench);
-    await act(async () => {
-        child.props.onNavigate({ id: 'one' });
-        child.props.onNavigate({ id: 'one' });
-        child.props.onAction(message('unknown'));
-        child.props.onAction(message('scenario-button:0'));
-        child.props.onAction(message('scenario-download'));
-        child.props.onAction(message('scenario-button:1'));
-        child.props.onAction(message('unknown', 'missing'));
-    });
+    const child = workbenchCallbacks();
+    child.onNavigate({ ...page, html: '' });
+    child.onNavigate({ ...page, html: '' });
+    child.onAction(message('unknown'));
+    child.onAction(message('scenario-button:0'));
+    child.onAction(message('scenario-download'));
+    child.onAction(message('scenario-button:1'));
+    child.onAction(message('unknown', 'missing'));
     expect(action).toHaveBeenCalledWith(expect.objectContaining({ type: 'download_click' }));
-    await act(async () => renderer.unmount());
+    renderer.unmount();
 });
-it('preserves the authored voicemail back callback contract', async () => {
+
+it('preserves the authored voicemail back callback contract', () => {
     const payload = {
         content: null,
         chosenIndex: null,
@@ -84,7 +94,7 @@ it('preserves the authored voicemail back callback contract', async () => {
             },
         },
     });
-    const renderer = await renderWithAct(
+    const renderer = render(
         <PhoneSimulatorView
             payload={payload}
             screen='history'
@@ -95,7 +105,7 @@ it('preserves the authored voicemail back callback contract', async () => {
             onAction={() => {}}
         />,
     );
-    await act(async () => renderer.root.findByType(PhoneVoicemailView).props.onBack());
+    fireEvent.click(renderer.getByRole('button', { name: 'Back' }));
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ entryId: null }));
-    await act(async () => renderer.unmount());
+    renderer.unmount();
 });
