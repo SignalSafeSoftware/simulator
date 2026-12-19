@@ -82,7 +82,18 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Pin npm
-        run: &pin-npm npm install --global --ignore-scripts npm@11.21.2
+        run: &pin-npm |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' -fsS --retry 3 https://registry.npmjs.org/npm/-/npm-11.21.2.tgz -o npm.tgz
+          test "$(openssl dgst -sha512 -binary npm.tgz | openssl base64 -A)" = '7HPApk+AflMUavSseL1Pm6CnYqMIHk53x+KmuhqmTDqPkjPMgxIpTPcTqsE91EKNw4gFBJV9fnXiSdGm1DXq9A=='
+          mkdir npm-tool
+          tar -xzf npm.tgz --strip-components=1 -C npm-tool
+          mkdir pinned-bin
+          ln -s "$RUNNER_TEMP/npm-tool/bin/npm-cli.js" pinned-bin/npm
+          ln -s "$RUNNER_TEMP/npm-tool/bin/npx-cli.js" pinned-bin/npx
+          test "$(pinned-bin/npm --version)" = 11.21.2
+          echo "$RUNNER_TEMP/pinned-bin" >> "$GITHUB_PATH"
       - name: Install frozen dependencies
         run: &install |
           owners=("$PWD")
@@ -222,8 +233,8 @@ jobs:
           mkdir "$RUNNER_TEMP/runtime-consumer"
           cp tests/runtime-compatibility.mjs "$RUNNER_TEMP/runtime-consumer/"
           owner=$PWD
-          peers=(react@18.3.1 react-dom@18.3.1)
-          if [[ $owner == */simulator-core ]]; then peers=(@signalsafe/tree-spec@0.4.1); fi
+          peers=(dependencies.react=18.3.1 dependencies.react-dom=18.3.1)
+          if [[ $owner == */simulator-core ]]; then peers=(dependencies.@signalsafe/tree-spec=0.4.1); fi
           if [[ $owner == */simulator-device ]]; then
             node scripts/copy-runtime-artifacts.mjs runtime-artifacts
             cd "$RUNNER_TEMP/runtime-consumer"
@@ -233,7 +244,9 @@ jobs:
             cd "$RUNNER_TEMP/runtime-consumer"
             node "$owner/scripts/prepare-runtime-consumer.mjs"
           fi
-          npm install --engine-strict --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/runtime-artifacts/*.tgz "${peers[@]}"
+          npm pkg set "${peers[@]}"
+          npm install --package-lock-only --engine-strict --ignore-scripts --no-fund
+          npm ci --engine-strict --ignore-scripts --no-fund
           node runtime-compatibility.mjs
   consumers:
     needs: [plan, verify]
