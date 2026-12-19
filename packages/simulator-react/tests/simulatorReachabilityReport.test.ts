@@ -1,26 +1,12 @@
-import { createWithAct } from './reactTestRenderer.js';
-import type { ReactTestRendererJSON, ReactTestRenderer } from 'react-test-renderer';
+// @vitest-environment jsdom
+import { render, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import SimulatorReachabilityReport from '../src/developer-tools/SimulatorReachabilityReport.js';
 
-import { act } from './reactTestRenderer';
-
-function flattenText(node: ReactTestRendererJSON | ReactTestRendererJSON[] | null): string {
-    if (node == null) {
-        return '';
-    }
-    if (Array.isArray(node)) {
-        return node.map((child) => flattenText(child)).join('');
-    }
-    return (node.children ?? [])
-        .map((child) => (typeof child === 'string' ? child : flattenText(child)))
-        .join('');
-}
-
 describe('SimulatorReachabilityReport', () => {
     it('formats unreachable screen values without object default stringification', () => {
-        const renderer = createWithAct(
+        const renderer = render(
             React.createElement(SimulatorReachabilityReport, {
                 defaultExpanded: true,
                 report: {
@@ -51,59 +37,54 @@ describe('SimulatorReachabilityReport', () => {
             }),
         );
 
-        const text = flattenText(renderer.toJSON());
+        const text = renderer.container.textContent;
         expect(text).toContain('{"app":{"bad":true},"screen":{"nested":"pricing"}}');
         expect(text).not.toContain('[object Object]');
     });
 
-    it('covers toggle, primitive formatting, slash trimming, and unserializable refs', async () => {
+    it('covers toggle, primitive formatting, slash trimming, and unserializable refs', () => {
         const circular: Record<string, unknown> = {};
         circular.self = circular;
-        let renderer: ReactTestRenderer | null = null;
 
-        await act(async () => {
-            renderer = createWithAct(
-                React.createElement(SimulatorReachabilityReport, {
-                    defaultExpanded: false,
-                    report: {
-                        entryApp: null,
-                        reachableApps: ['phone'],
-                        reachableScreens: {
-                            email: [],
-                            messages: [],
-                            internet: [],
-                            phone: ['history'],
-                            home: [],
-                        },
-                        reachableEntities: {
-                            contacts: [],
-                            inboxMessageIds: [],
-                            browserPageIds: [],
-                        },
-                        unreachable: {
-                            screens: [
-                                { app: '/phone/', screen: '/history/' } as never,
-                                true as never,
-                                7 as never,
-                                10n as never,
-                                circular as never,
-                            ],
-                            contacts: ['c1'],
-                            inboxMessageIds: ['m1'],
-                            browserPageIds: ['landing'],
-                        },
-                        browserHasCycle: true,
+        const renderer = render(
+            React.createElement(SimulatorReachabilityReport, {
+                defaultExpanded: false,
+                report: {
+                    entryApp: null,
+                    reachableApps: ['phone'],
+                    reachableScreens: {
+                        email: [],
+                        messages: [],
+                        internet: [],
+                        phone: ['history'],
+                        home: [],
                     },
-                }),
-            );
-        });
+                    reachableEntities: {
+                        contacts: [],
+                        inboxMessageIds: [],
+                        browserPageIds: [],
+                    },
+                    unreachable: {
+                        screens: [
+                            { app: '/phone/', screen: '/history/' } as never,
+                            true as never,
+                            7 as never,
+                            10n as never,
+                            circular as never,
+                        ],
+                        contacts: ['c1'],
+                        inboxMessageIds: ['m1'],
+                        browserPageIds: ['landing'],
+                    },
+                    browserHasCycle: true,
+                },
+            }),
+        );
 
-        expect(flattenText(renderer!.toJSON())).toContain('Reachability (8 unreachable)');
-        await act(async () => {
-            renderer!.root.findByType('button').props.onClick();
-        });
+        expect(renderer.container.textContent).toContain('Reachability (8 unreachable)');
+        fireEvent.click(renderer.getByRole('button'));
 
-        const text = flattenText(renderer!.toJSON());
+        const text = renderer.container.textContent;
         expect(text).toContain('Entry app: —');
         expect(text).toContain('phone///history');
         expect(text).toContain('true');
@@ -121,7 +102,7 @@ describe('SimulatorReachabilityReport', () => {
         circular.self = circular;
         const jsonUndefined = { toJSON: () => undefined };
 
-        const renderer = createWithAct(
+        const renderer = render(
             React.createElement(SimulatorReachabilityReport, {
                 className: 'custom-report',
                 defaultExpanded: true,
@@ -155,11 +136,10 @@ describe('SimulatorReachabilityReport', () => {
             }),
         );
 
-        const text = flattenText(renderer.toJSON());
-        expect(
-            renderer.root.findByProps({ 'data-testid': 'simulator-reachability-report' }).props
-                .className,
-        ).toContain('custom-report');
+        const text = renderer.container.textContent;
+        expect(renderer.getByTestId('simulator-reachability-report').className).toContain(
+            'custom-report',
+        );
         expect(text).toContain('Reachability (3 unreachable)');
         expect(text).toContain('Entry app: messages');
         expect(text).toContain('messages screens: threads');

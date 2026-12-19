@@ -1,134 +1,58 @@
-import type { ReactTestRendererJSON, ReactTestRenderer } from 'react-test-renderer';
+// @vitest-environment jsdom
+import { render, fireEvent, within } from '@testing-library/react';
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import SimulatorErrorBoundary from '../src/SimulatorErrorBoundary';
+import { describe, expect, it, vi } from 'vitest';
+import { renderFailedSimulator } from './support/renderFailedSimulator.js';
 import SimulatorLintBanner from '../src/developer-tools/SimulatorLintBanner.js';
 import { SimulatorList, SimulatorListItem } from '../src/ui/lists/SimulatorList.js';
-import { TestRenderer, act } from './reactTestRenderer';
-
-const originalArgv = [...process.argv];
-
-const originalCwd = process.cwd();
-
-const originalDocument = globalThis.document;
-
-const originalCustomEvent = (
-    globalThis as {
-        CustomEvent?: unknown;
-    }
-).CustomEvent;
-
-const originalHTMLElement = (
-    globalThis as {
-        HTMLElement?: unknown;
-    }
-).HTMLElement;
-
-function flattenText(node: ReactTestRendererJSON | ReactTestRendererJSON[] | null): string {
-    if (node == null) {
-        return '';
-    }
-    if (Array.isArray(node)) {
-        return node.map((child) => flattenText(child)).join('');
-    }
-    return (node.children ?? [])
-        .map((child) => (typeof child === 'string' ? child : flattenText(child)))
-        .join('');
-}
-
-afterEach(() => {
-    process.argv = [...originalArgv];
-    process.chdir(originalCwd);
-    (
-        globalThis as {
-            document?: Document;
-        }
-    ).document = originalDocument;
-    (
-        globalThis as {
-            CustomEvent?: unknown;
-        }
-    ).CustomEvent = originalCustomEvent;
-    (
-        globalThis as {
-            HTMLElement?: unknown;
-        }
-    ).HTMLElement = originalHTMLElement;
-    vi.restoreAllMocks();
-});
 
 describe('error boundary and lint banner', () => {
-    it('covers simulator error boundary fallback rendering and retry', async () => {
-        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    it('covers simulator error boundary fallback rendering and retry', () => {
         const onRetry = vi.fn();
-        const Boom = () => {
-            throw new Error('Boom');
-        };
-        let renderer: ReactTestRenderer | null = null;
-        await act(async () => {
-            renderer = TestRenderer.create(
-                React.createElement(SimulatorErrorBoundary, {
-                    fallbackTitle: 'Custom error',
-                    onRetry,
-                    showDiagnostics: true,
-                    children: React.createElement(Boom),
-                }),
-            );
+        const renderer = renderFailedSimulator({
+            fallbackTitle: 'Custom error',
+            onRetry,
+            showDiagnostics: true,
         });
-        const text = flattenText(renderer!.toJSON());
+        const text = renderer.container.textContent;
         expect(text).toContain('Custom error');
-        expect(text).toContain('Boom');
-        expect(consoleSpy).toHaveBeenCalled();
-        await act(async () => {
-            renderer!.root.findByProps({ children: 'Dismiss' }).props.onClick();
-        });
+        expect(text).toContain('internal reducer dispatch failed');
+
+        fireEvent.click(renderer.getByText('Dismiss'));
         expect(onRetry).toHaveBeenCalledTimes(1);
     });
-    it('covers lint banner and simulator list components', async () => {
-        let bannerRenderer: ReactTestRenderer | null = null;
-        await act(async () => {
-            bannerRenderer = TestRenderer.create(
-                React.createElement(SimulatorLintBanner, {
-                    warnings: [
-                        { code: 'one', message: 'First warning', path: 'entry_point' },
-                        { code: 'two', message: 'Second warning' },
-                    ],
+    it('covers lint banner and simulator list components', () => {
+        const bannerRenderer = render(
+            React.createElement(SimulatorLintBanner, {
+                warnings: [
+                    { code: 'one', message: 'First warning', path: 'entry_point' },
+                    { code: 'two', message: 'Second warning' },
+                ],
+            }),
+        );
+        expect(bannerRenderer.container.textContent).toContain('Template suggestions (2)');
+        fireEvent.click(bannerRenderer.getByRole('button'));
+        expect(bannerRenderer.getByTestId('simulator-lint-banner')).toBeInstanceOf(HTMLElement);
+        const emptyBanner = render(
+            React.createElement(SimulatorLintBanner, {
+                warnings: [],
+            }),
+        );
+        expect(emptyBanner.container.firstChild).toBeNull();
+        const listRenderer = render(
+            React.createElement(SimulatorList, {
+                className: 'extra',
+                children: React.createElement(SimulatorListItem, {
+                    onClick: vi.fn(),
+                    active: true,
+                    variant: 'compact',
+                    className: 'row-extra',
+                    children: 'List entry',
                 }),
-            );
-        });
-        expect(flattenText(bannerRenderer!.toJSON())).toContain('Template suggestions (2)');
-        await act(async () => {
-            bannerRenderer!.root.findByType('button').props.onClick();
-        });
-        expect(
-            bannerRenderer!.root.findByProps({ 'data-testid': 'simulator-lint-banner' }),
-        ).toHaveProperty('props');
-        let emptyBanner: ReactTestRenderer | null = null;
-        await act(async () => {
-            emptyBanner = TestRenderer.create(
-                React.createElement(SimulatorLintBanner, {
-                    warnings: [],
-                }),
-            );
-        });
-        expect(emptyBanner!.toJSON()).toBeNull();
-        let listRenderer: ReactTestRenderer | null = null;
-        await act(async () => {
-            listRenderer = TestRenderer.create(
-                React.createElement(SimulatorList, {
-                    className: 'extra',
-                    children: React.createElement(SimulatorListItem, {
-                        onClick: vi.fn(),
-                        active: true,
-                        variant: 'compact',
-                        className: 'row-extra',
-                        children: 'List entry',
-                    }),
-                }),
-            );
-        });
-        expect(listRenderer!.root.findByType('ul').props.className).toContain('extra');
-        expect(listRenderer!.root.findByType('li').props.className).toContain('row-extra');
-        expect(listRenderer!.root.findByType('button').children).toEqual(['List entry']);
+            }),
+        );
+        expect(listRenderer.container.querySelector('ul')?.className).toContain('extra');
+        expect(listRenderer.container.querySelector('li')?.className).toContain('row-extra');
+        expect(within(listRenderer.container).getByRole('button').textContent).toBe('List entry');
     });
 });

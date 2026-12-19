@@ -1,4 +1,5 @@
-import React from 'react';
+// @vitest-environment jsdom
+import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
     employeeDeviceWorld,
@@ -22,8 +23,6 @@ import {
 import { getInitialSessionState } from '../src/state/simulatorSessionInitialState.js';
 import { renderActiveScreen, resolveScreen, SCREEN_REGISTRY } from '../src/screenRegistry/registry';
 import type { SimulatorRenderContext } from '../src/screenRegistry/types';
-
-import { TestRenderer } from './reactTestRenderer';
 
 function createRenderContext(overrides?: Partial<SimulatorRenderContext>): SimulatorRenderContext {
     const payload = employeeDeviceWorld();
@@ -151,46 +150,30 @@ describe('simulator screen registry coverage', () => {
         ctx.state.view.messages.screen = 'threads';
         const messagesThreads = resolveScreen('messages', ctx);
         expect(messagesThreads?.screen).toBe('threads');
-        TestRenderer.create(
-            React.createElement(React.Fragment, null, renderActiveScreen('messages', ctx)),
-        );
+        render(renderActiveScreen('messages', ctx));
 
         ctx.state.view.messages.screen = 'new_thread';
         const newThreadEntry = resolveScreen('messages', ctx);
         expect(newThreadEntry?.screen).toBe('new_thread');
-        TestRenderer.create(
-            React.createElement(React.Fragment, null, renderActiveScreen('messages', ctx)),
-        );
+        render(renderActiveScreen('messages', ctx));
 
         ctx.state.view.messages.screen = 'thread_detail';
-        TestRenderer.create(
-            React.createElement(React.Fragment, null, renderActiveScreen('messages', ctx)),
-        );
+        render(renderActiveScreen('messages', ctx));
 
         ctx.state.view.internet.screen = 'landing';
-        TestRenderer.create(
-            React.createElement(React.Fragment, null, renderActiveScreen('internet', ctx)),
-        );
+        render(renderActiveScreen('internet', ctx));
 
         ctx.state.view.phone.screen = 'contacts';
-        TestRenderer.create(
-            React.createElement(React.Fragment, null, renderActiveScreen('phone', ctx)),
-        );
+        render(renderActiveScreen('phone', ctx));
 
         ctx.state.view.phone.screen = 'directory';
-        TestRenderer.create(
-            React.createElement(React.Fragment, null, renderActiveScreen('phone', ctx)),
-        );
+        render(renderActiveScreen('phone', ctx));
 
         ctx.state.view.phone.screen = 'history';
-        TestRenderer.create(
-            React.createElement(React.Fragment, null, renderActiveScreen('phone', ctx)),
-        );
+        render(renderActiveScreen('phone', ctx));
 
         ctx.state.view.home.screen = 'home';
-        TestRenderer.create(
-            React.createElement(React.Fragment, null, renderActiveScreen('home', ctx)),
-        );
+        render(renderActiveScreen('home', ctx));
 
         expect(SCREEN_REGISTRY.length).toBeGreaterThan(0);
     });

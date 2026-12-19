@@ -1,5 +1,5 @@
-import { createWithAct } from './reactTestRenderer.js';
-import React from 'react';
+// @vitest-environment jsdom
+import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -15,24 +15,12 @@ import {
 } from '../src/ui/styles/semanticSimulatorClasses';
 import { collectBootstrapViolations } from './bootstrapClassDenylist';
 
-function renderNode(node: React.ReactNode) {
-    return createWithAct(React.createElement(React.Fragment, null, node));
-}
-
 describe('renderSlots', () => {
     it('renderSimulatorChoice uses default simulator button when no slot is provided', () => {
         const onClick = vi.fn();
-        const renderer = renderNode(
-            renderSimulatorChoice({ label: 'Send', tone: 'primary', onClick }),
-        );
-        expect(collectBootstrapViolations(renderer.root)).toEqual([]);
-        expect(
-            renderer.root.findAll(
-                (node) =>
-                    typeof node.props.className === 'string' &&
-                    node.props.className.includes('simulator-btn'),
-            ).length,
-        ).toBeGreaterThan(0);
+        const renderer = render(renderSimulatorChoice({ label: 'Send', tone: 'primary', onClick }));
+        expect(collectBootstrapViolations(renderer.container)).toEqual([]);
+        expect(renderer.container.querySelectorAll('.simulator-btn').length).toBeGreaterThan(0);
     });
 
     it('renderSimulatorChoice delegates to host renderChoice slot', () => {
@@ -44,17 +32,9 @@ describe('renderSlots', () => {
     });
 
     it('renderSimulatorFeedback uses default simulator alert when no slot is provided', () => {
-        const renderer = renderNode(
-            renderSimulatorFeedback({ message: 'Heads up', tone: 'warning' }),
-        );
-        expect(collectBootstrapViolations(renderer.root)).toEqual([]);
-        expect(
-            renderer.root.findAll(
-                (node) =>
-                    typeof node.props.className === 'string' &&
-                    node.props.className.includes('simulator-alert'),
-            ).length,
-        ).toBeGreaterThan(0);
+        const renderer = render(renderSimulatorFeedback({ message: 'Heads up', tone: 'warning' }));
+        expect(collectBootstrapViolations(renderer.container)).toEqual([]);
+        expect(renderer.container.querySelectorAll('.simulator-alert').length).toBeGreaterThan(0);
     });
 
     it('renderSimulatorFeedback delegates to host renderFeedback slot', () => {
@@ -82,7 +62,7 @@ describe('renderSlots', () => {
     it('renderPhoneIncomingCallExtra wraps host content with semantic incoming-call classes', () => {
         const dispatch = vi.fn();
         const state = getInitialSessionState(minimalPhoneWorld());
-        const renderer = renderNode(
+        const renderer = render(
             renderPhoneIncomingCallExtra(
                 {
                     state,
@@ -94,12 +74,10 @@ describe('renderSlots', () => {
                 () => 'Previous calls',
             ),
         );
-        const extra = renderer.root.findByProps({ 'data-testid': 'phone-incoming-call-extra' });
-        const afterActions = renderer.root.findByProps({
-            'data-testid': 'phone-incoming-call-after-actions',
-        });
-        expect(extra.props.className).toContain(SIM_PHONE_INCOMING_CALL_EXTRA);
-        expect(afterActions.props.className).toContain(SIM_PHONE_INCOMING_CALL_AFTER_ACTIONS);
-        expect(afterActions.props.children).toBe('Previous calls');
+        const extra = renderer.getByTestId('phone-incoming-call-extra');
+        const afterActions = renderer.getByTestId('phone-incoming-call-after-actions');
+        expect(extra.className).toContain(SIM_PHONE_INCOMING_CALL_EXTRA);
+        expect(afterActions.className).toContain(SIM_PHONE_INCOMING_CALL_AFTER_ACTIONS);
+        expect(afterActions.textContent).toBe('Previous calls');
     });
 });

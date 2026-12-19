@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
+import { render } from '@testing-library/react';
 import { createElement } from 'react';
-import { act, create } from 'react-test-renderer';
 import { expect, it } from 'vitest';
 import {
     SimulatorListGroup,
@@ -7,32 +8,27 @@ import {
 } from '../src/ui/lists/SimulatorListGroup.js';
 
 it('shows loading instead of an empty state, then publishes the empty message', () => {
-    let view: ReturnType<typeof create>;
-    act(() => {
-        view = create(
-            createElement(
-                SimulatorListLoadingContext.Provider,
-                { value: true },
-                createElement(SimulatorListGroup, {
-                    search: createElement('input'),
-                    empty: true,
-                    emptyMessage: 'No calls.',
-                }),
-            ),
-        );
-    });
-    expect(view!.root.findAllByType('output')).toHaveLength(1);
-    expect(view!.root.findAllByProps({ className: 'simulator-list-group__empty' })).toHaveLength(0);
-    act(() => {
-        view!.update(
+    const view = render(
+        createElement(
+            SimulatorListLoadingContext.Provider,
+            { value: true },
             createElement(SimulatorListGroup, {
                 search: createElement('input'),
                 empty: true,
                 emptyMessage: 'No calls.',
             }),
-        );
-    });
-    expect(view!.root.findByProps({ className: 'simulator-list-group__empty' }).children).toEqual([
+        ),
+    );
+    expect(view.container.querySelectorAll('output')).toHaveLength(1);
+    expect(view.container.querySelectorAll('.simulator-list-group__empty')).toHaveLength(0);
+    view.rerender(
+        createElement(SimulatorListGroup, {
+            search: createElement('input'),
+            empty: true,
+            emptyMessage: 'No calls.',
+        }),
+    );
+    expect(view.container.querySelector('.simulator-list-group__empty')?.textContent).toBe(
         'No calls.',
-    ]);
+    );
 });

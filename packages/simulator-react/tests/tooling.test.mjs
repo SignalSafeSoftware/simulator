@@ -6,8 +6,10 @@ const state = vi.hoisted(() => ({
     files: new Map(),
     entries: [],
     removed: vi.fn(),
+    normalize: vi.fn(),
     written: vi.fn(),
 }));
+vi.mock('../scripts/node-esm.mjs', () => ({ fixNodeEsmRelativeImports: state.normalize }));
 vi.mock('node:fs', () => ({
     readFileSync: vi.fn((file) => {
         if (!state.files.has(String(file))) throw new Error(`Unexpected fixture read: ${file}`);
@@ -31,6 +33,10 @@ beforeEach(() => {
 });
 
 describe('production build and validation tools', () => {
+    it('normalizes only the owning package output regardless of command arguments', async () => {
+        await load('fix-node-esm-relative-imports');
+        expect(state.normalize).toHaveBeenCalledExactlyOnceWith(resolve(root, 'dist'));
+    });
     it('cleans obsolete build outputs from the owning package', async () => {
         await load('clean-dist');
         expect(state.removed).toHaveBeenCalledWith(resolve(root, 'dist'), {

@@ -1,11 +1,11 @@
+// @vitest-environment jsdom
+import { render, fireEvent } from '@testing-library/react';
 import { createPayload } from './support/createPayload.js';
-import type { ReactTestRenderer } from 'react-test-renderer';
 import React from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getInitialSessionState } from '../src/state/simulatorSessionInitialState.js';
 import { minimalPhoneWorld } from './support/fixtureWorlds';
 import { collectBootstrapViolations } from './bootstrapClassDenylist';
-import { TestRenderer, act } from './reactTestRenderer';
 vi.mock('../src/shell/PhoneSimulatorShell.js', () => ({
     default: ({ children }: { children?: React.ReactNode }) =>
         React.createElement('div', { 'data-testid': 'simulator-shell' }, children),
@@ -19,12 +19,7 @@ vi.mock('../src/views/contacts/ContactsView.js', () => ({
 }));
 import SimulatorWithSession from '../src/SimulatorWithSession';
 describe('SimulatorWithSession render slots', () => {
-    let renderer: ReactTestRenderer | null = null;
-    afterEach(() => {
-        renderer?.unmount();
-        renderer = null;
-    });
-    it('passes renderChoice to the active screen and allows host-owned choice UI', async () => {
+    it('passes renderChoice to the active screen and allows host-owned choice UI', () => {
         const renderChoice = vi.fn((choice) =>
             React.createElement(
                 'button',
@@ -38,22 +33,20 @@ describe('SimulatorWithSession render slots', () => {
         );
         const dispatch = vi.fn();
         const state = getInitialSessionState(minimalPhoneWorld());
-        await act(async () => {
-            renderer = TestRenderer.create(
-                React.createElement(SimulatorWithSession, {
-                    state,
-                    dispatch,
-                    renderChoice,
-                }),
-            );
-        });
+        const view = render(
+            React.createElement(SimulatorWithSession, {
+                state,
+                dispatch,
+                renderChoice,
+            }),
+        );
         expect(renderChoice).toHaveBeenCalled();
-        const hostChoices = renderer!.root.findAllByProps({ 'data-testid': 'host-choice' });
+        const hostChoices = view.getAllByTestId('host-choice');
         expect(hostChoices.length).toBeGreaterThanOrEqual(1);
-        expect(hostChoices.some((node) => node.props.children === 'ANSWER')).toBe(true);
-        expect(collectBootstrapViolations(renderer!.root)).toEqual([]);
+        expect(hostChoices.some((node) => node.textContent === 'ANSWER')).toBe(true);
+        expect(collectBootstrapViolations(view.container)).toEqual([]);
     });
-    it('passes renderFeedback to browser screens and allows host-owned feedback UI', async () => {
+    it('passes renderFeedback to browser screens and allows host-owned feedback UI', () => {
         const renderFeedback = vi.fn((feedback) =>
             React.createElement('div', { 'data-testid': 'host-feedback' }, feedback.message),
         );
@@ -82,40 +75,29 @@ describe('SimulatorWithSession render slots', () => {
                 },
             }),
         );
-        await act(async () => {
-            renderer = TestRenderer.create(
-                React.createElement(SimulatorWithSession, {
-                    state,
-                    dispatch,
-                    renderFeedback,
-                }),
-            );
-        });
+        const view = render(
+            React.createElement(SimulatorWithSession, {
+                state,
+                dispatch,
+                renderFeedback,
+            }),
+        );
         expect(renderFeedback).toHaveBeenCalledWith(
             expect.objectContaining({ message: 'Verify the sender before clicking.' }),
         );
-        expect(renderer!.root.findByProps({ 'data-testid': 'host-feedback' })).toHaveProperty(
-            'props',
-        );
+        expect(view.getByTestId('host-feedback')).toBeDefined();
     });
-    it('keeps the default contact overlay exit in a footer with the original toggle action', async () => {
+    it('keeps the default contact overlay exit in a footer with the original toggle action', () => {
         const dispatch = vi.fn();
         const state = getInitialSessionState(minimalPhoneWorld());
         state.view.contactsPanelOpen = true;
-        await act(async () => {
-            renderer = TestRenderer.create(
-                React.createElement(SimulatorWithSession, { state, dispatch }),
-            );
-        });
-        const footer = renderer?.root.findByProps({ className: 'simulator-modal__footer' });
-        const close = footer?.findByType('button');
-        expect(close?.props.children).toBe('Close');
-        await act(async () => {
-            close?.props.onClick();
-        });
+        const view = render(React.createElement(SimulatorWithSession, { state, dispatch }));
+        const close = view.getByRole('button', { name: 'Close' });
+        expect(close.closest('.simulator-modal__footer')).not.toBeNull();
+        fireEvent.click(close);
         expect(dispatch).toHaveBeenCalledWith({ type: 'TOGGLE_CONTACTS_PANEL' });
     });
-    it('uses renderContactsOverlay instead of the default contacts view', async () => {
+    it('uses renderContactsOverlay instead of the default contacts view', () => {
         const renderContactsOverlay = vi.fn(({ contacts, onClose }) =>
             React.createElement(
                 'div',
@@ -127,29 +109,23 @@ describe('SimulatorWithSession render slots', () => {
         const dispatch = vi.fn();
         const state = getInitialSessionState(minimalPhoneWorld());
         state.view.contactsPanelOpen = true;
-        await act(async () => {
-            renderer = TestRenderer.create(
-                React.createElement(SimulatorWithSession, {
-                    state,
-                    dispatch,
-                    renderContactsOverlay,
-                }),
-            );
-        });
+        const view = render(
+            React.createElement(SimulatorWithSession, {
+                state,
+                dispatch,
+                renderContactsOverlay,
+            }),
+        );
         expect(renderContactsOverlay).toHaveBeenCalledWith(
             expect.objectContaining({
                 contacts: expect.any(Array),
                 onClose: expect.any(Function),
             }),
         );
-        expect(
-            renderer!.root.findByProps({ 'data-testid': 'host-contacts-overlay' }),
-        ).toHaveProperty('props');
-        expect(
-            renderer!.root.findAllByProps({ 'data-testid': 'default-contacts-view' }),
-        ).toHaveLength(0);
+        expect(view.getByTestId('host-contacts-overlay')).toBeDefined();
+        expect(view.queryAllByTestId('default-contacts-view')).toHaveLength(0);
     });
-    it('passes renderIncomingCallExtra to the phone incoming_call screen', async () => {
+    it('passes renderIncomingCallExtra to the phone incoming_call screen', () => {
         const renderIncomingCallExtra = vi.fn(() =>
             React.createElement(
                 'div',
@@ -183,15 +159,13 @@ describe('SimulatorWithSession render slots', () => {
         );
         state.view.activeApp = 'phone';
         state.view.phone.screen = 'incoming_call';
-        await act(async () => {
-            renderer = TestRenderer.create(
-                React.createElement(SimulatorWithSession, {
-                    state,
-                    dispatch,
-                    renderIncomingCallExtra,
-                }),
-            );
-        });
+        const view = render(
+            React.createElement(SimulatorWithSession, {
+                state,
+                dispatch,
+                renderIncomingCallExtra,
+            }),
+        );
         expect(renderIncomingCallExtra).toHaveBeenCalledWith(
             expect.objectContaining({
                 state,
@@ -200,11 +174,7 @@ describe('SimulatorWithSession render slots', () => {
                 callHistory: expect.arrayContaining([expect.objectContaining({ id: 'ph1' })]),
             }),
         );
-        expect(
-            renderer!.root.findByProps({ 'data-testid': 'host-incoming-call-extra' }),
-        ).toHaveProperty('props');
-        expect(
-            renderer!.root.findByProps({ 'data-testid': 'phone-incoming-call-extra' }),
-        ).toHaveProperty('props');
+        expect(view.getByTestId('host-incoming-call-extra')).toBeDefined();
+        expect(view.getByTestId('phone-incoming-call-extra')).toBeDefined();
     });
 });

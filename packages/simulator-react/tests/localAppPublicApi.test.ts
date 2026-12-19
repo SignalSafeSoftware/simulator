@@ -1,6 +1,6 @@
-import { createWithAct } from './reactTestRenderer.js';
+// @vitest-environment jsdom
+import { render, fireEvent } from '@testing-library/react';
 import React from 'react';
-import { act } from 'react-test-renderer';
 import { expect, it, vi } from 'vitest';
 import PhoneHistoryDetail from '../src/views/phone/PhoneHistoryDetail.js';
 import {
@@ -10,7 +10,7 @@ import {
 import SimulatorPhotoLocation from '../src/apps/photos/PhotoLocation.js';
 
 it('renders call media and labeled numbers inside the body without optional metadata', () => {
-    const view = createWithAct(
+    const view = render(
         React.createElement(PhoneHistoryDetail, {
             caller: 'Synthetic contact',
             number: '+12025550100',
@@ -22,15 +22,12 @@ it('renders call media and labeled numbers inside the body without optional meta
             }),
         }),
     );
-    const body = view.root.findByProps({ className: 'simulator-history-detail__body' });
-    expect(body.findByType('img').props.alt).toBe('Contact');
-    expect(
-        body.findByProps({ className: 'simulator-history-detail__number' }).findByType('span')
-            .children,
-    ).toEqual(['Mobile', ' · ']);
-    expect(
-        view.root.findAllByProps({ className: 'simulator-history-detail__metadata' }),
-    ).toHaveLength(0);
+    const body = view.container.querySelector('.simulator-history-detail__body');
+    expect(body?.querySelector('img')?.alt).toBe('Contact');
+    expect(body?.querySelector('.simulator-history-detail__number span')?.textContent).toBe(
+        'Mobile · ',
+    );
+    expect(view.container.querySelectorAll('.simulator-history-detail__metadata')).toHaveLength(0);
     view.unmount();
 });
 it('inherits host adapters through nested providers and supplies an editable default notes field', () => {
@@ -59,7 +56,7 @@ it('inherits host adapters through nested providers and supplies an editable def
             ),
         });
     }
-    const view = createWithAct(
+    const view = render(
         React.createElement(SimulatorAppsProvider, {
             value: { formatDate: () => 'Host date' },
             children: React.createElement(SimulatorAppsProvider, {
@@ -68,9 +65,9 @@ it('inherits host adapters through nested providers and supplies an editable def
             }),
         }),
     );
-    expect(JSON.stringify(view.toJSON())).toContain('Host date');
-    expect(JSON.stringify(view.toJSON())).toContain('Unknown capture date');
-    act(() => view.root.findByType('textarea').props.onChange({ target: { value: 'Edited' } }));
+    expect(view.container.textContent).toContain('Host date');
+    expect(view.container.textContent).toContain('Unknown capture date');
+    fireEvent.change(view.getByRole('textbox'), { target: { value: 'Edited' } });
     expect(changed).toHaveBeenCalledWith('Edited');
     view.unmount();
 });
@@ -78,18 +75,14 @@ it('renders zero coordinates and delegates maps only when a host supplies one', 
     const map = vi.fn((latitude: number, longitude: number) =>
         React.createElement('p', null, `${latitude},${longitude}`),
     );
-    const view = createWithAct(
+    const view = render(
         React.createElement(SimulatorAppsProvider, {
             value: { renderPhotoMap: map },
             children: React.createElement(SimulatorPhotoLocation, { latitude: 0, longitude: 0 }),
         }),
     );
     expect(map).toHaveBeenCalledWith(0, 0);
-    act(() =>
-        view.update(
-            React.createElement(SimulatorPhotoLocation, { latitude: null, longitude: null }),
-        ),
-    );
-    expect(JSON.stringify(view.toJSON())).toContain('No location recorded');
+    view.rerender(React.createElement(SimulatorPhotoLocation, { latitude: null, longitude: null }));
+    expect(view.container.textContent).toContain('No location recorded');
     view.unmount();
 });
