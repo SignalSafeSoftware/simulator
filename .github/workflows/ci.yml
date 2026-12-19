@@ -81,9 +81,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ matrix.node }}
-      - uses: ./.github/actions/setup-packages
-        with:
-          owner: ${{ matrix.package }}
+      - name: Install pinned npm and frozen package dependencies
+        env:
+          OWNER: ${{ matrix.package }}
+        run: bash "$GITHUB_WORKSPACE/.github/setup-packages.sh"
       - name: Audit the complete graph
         run: |
           if [[ $PWD == */simulator-editor-react ]]; then
@@ -257,9 +258,10 @@ jobs:
             test "$(cat "$dir/revision.txt")" = "$GITHUB_SHA"
             cp -R "$dir/reports/." "packages/$owner/"
           done
-      - uses: ./.github/actions/setup-packages
-        with:
-          owner: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'all' || '' }}
+      - name: Install pinned npm and frozen package dependencies
+        env:
+          OWNER: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'all' || '' }}
+        run: bash "$GITHUB_WORKSPACE/.github/setup-packages.sh"
       - name: Verify the selected archives together with both React peers
         env:
           PACKAGES: ${{ needs.plan.outputs.packages }}
