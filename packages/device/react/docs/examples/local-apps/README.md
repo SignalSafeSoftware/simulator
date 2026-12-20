@@ -17,7 +17,7 @@ only this session, with recipient matching based on the selected country.
 The starting data includes six contacts (with multiple and international numbers; add, edit and delete them with the same contact editor PhoneMe uses),
 ten saved calls plus incoming-call/voicemail examples, six conversations with
 40 messages, ten emails across Inbox/Drafts/Sent/Trash with a local text attachment,
-five gallery photos (in `photos/`) with capture dates and locations, and six vault entries
+five sample photos (in `photos/`) with fictional dates and coarse sample locations, and six vault entries
 across three folders. Vault examples include notes, secrets and dummy credentials.
 The fixture modules are grouped by app beside `demoData.ts`; `useDemoSession.ts`
 projects the selected conversation into the shared UI and delegates navigation

@@ -5,11 +5,11 @@ it('groups full normalized numbers using the latest call and descending timestam
         {
             id: 'old',
             name: 'James',
-            number: '+1 (303) 333-3333',
+            number: '+1 (202) 555-0101',
             timestamp: '2026-11-01T09:00:00Z',
         },
-        { id: 'new', name: 'James', number: '+13033333333', timestamp: '2026-11-01T11:00:00Z' },
-        { id: 'mom', name: 'Mom', number: '+13032649086', timestamp: '2026-11-22T01:00:00Z' },
+        { id: 'new', name: 'James', number: '+12025550101', timestamp: '2026-11-01T11:00:00Z' },
+        { id: 'mom', name: 'Mom', number: '+12025550102', timestamp: '2026-11-22T01:00:00Z' },
     ];
     expect(phoneCallGroups(calls).map((group) => group.map((call) => call.id))).toEqual([
         ['mom'],

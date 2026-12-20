@@ -51,21 +51,21 @@ it("groups a person's calls and edits all records without losing ids", () => {
                     {
                         id: "old",
                         name: "James",
-                        number: "+1 (303) 333-3333",
+                        number: "+1 (202) 555-0101",
                         type: "missed",
                         timestamp: "2026-11-01T09:00:00Z",
                     },
                     {
                         id: "mom",
                         name: "Mom",
-                        number: "+13032649086",
+                        number: "+12025550102",
                         type: "received",
                         timestamp: "2026-11-22T01:00:00Z",
                     },
                     {
                         id: "new",
                         name: "James",
-                        number: "+13033333333",
+                        number: "+12025550101",
                         type: "received",
                         timestamp: "2026-11-01T11:00:00Z",
                     },
@@ -95,7 +95,7 @@ it("groups a person's calls and edits all records without losing ids", () => {
                 expect.objectContaining({ id: "new" }),
                 expect.objectContaining({
                     name: "James",
-                    number: "+13033333333",
+                    number: "+12025550101",
                     type: "received",
                 }),
             ]),
