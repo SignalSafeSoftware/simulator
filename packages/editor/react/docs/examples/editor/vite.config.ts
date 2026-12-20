@@ -1,5 +1,8 @@
 import { defineConfig } from "vite";
+import { lucideClient } from "../../../../../device/react/docs/examples/local-apps/lucideClient.ts";
+
 export default defineConfig({
+    plugins: [lucideClient()],
     base: process.env.PAGES_BASE ?? "/",
     build: {
         rolldownOptions: {

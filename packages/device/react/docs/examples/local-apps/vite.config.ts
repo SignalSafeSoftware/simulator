@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 
+import { lucideClient } from './lucideClient.ts';
+
 export default defineConfig({
+    plugins: [lucideClient()],
     // Relative assets work at both /simulator-device/ and a custom domain root.
     base: './',
     build: {

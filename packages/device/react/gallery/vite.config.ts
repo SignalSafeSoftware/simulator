@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 import { fileURLToPath } from 'node:url';
+import { lucideClient } from '../docs/examples/local-apps/lucideClient.ts';
+
 export default defineConfig({
+    plugins: [lucideClient()],
     root: fileURLToPath(new URL('.', import.meta.url)),
     resolve: { dedupe: ['react', 'react-dom'] },
     server: {
