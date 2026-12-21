@@ -174,7 +174,7 @@
     "scripts": {
         "build": "node scripts/clean-dist.mjs && tsc -p tsconfig.build.json",
         "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
-        "lint": "npm run check:modules && oxlint src tests --deny-warnings",
+        "lint": "npm run check:modules && oxlint --deny-warnings --report-unused-disable-directives .",
         "check:modules": "node ../../../scripts/check-module-boundaries.mjs",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage && npm run test:coverage:configuration",

@@ -153,7 +153,7 @@
     },
     "scripts": {
         "build": "npm run check:artifacts && node scripts/clean-dist.mjs && tsc -p tsconfig.build.json",
-        "lint": "npm run check:modules && oxlint src tests scripts vitest.config.ts --deny-warnings",
+        "lint": "npm run check:modules && oxlint --deny-warnings --report-unused-disable-directives .",
         "typecheck": "tsc --noEmit && npm run typecheck:tests",
         "smoke:package": "node scripts/smoke-package.mjs",
         "publish:dry-run": "npm publish --dry-run",

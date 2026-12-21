@@ -106,7 +106,10 @@ jobs:
       - name: Check, build and test
         run: |
           case "$PACKAGE_SLUG" in
-            simulator-theme-bootstrap) yarn run publish:dry-run ;;
+            simulator-theme-bootstrap)
+              yarn run lint
+              yarn run publish:dry-run
+              ;;
             simulator-editor-react)
               yarn run typecheck
               yarn run lint
@@ -276,6 +279,8 @@ jobs:
       - uses: $/.github/actions/setup-packages
         with:
           owner: ${{ env.RUN_SONAR == 'true' && 'all' || '' }}
+      - name: Lint shared scripts and tests
+        run: yarn lint:tooling
       - name: Audit the workspace and verify the complete cross-platform lock inventory
         run: |
           yarn dedupe --check

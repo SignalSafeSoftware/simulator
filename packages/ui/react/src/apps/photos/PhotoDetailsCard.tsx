@@ -15,7 +15,6 @@ export default function PhotoDetailsCard({ photo }: Readonly<{ photo: Photo }>) 
     const [dimensions, setDimensions] = useState<LoadedDimensions | null>(null);
     return (
         <article className='prototype-photo-card' aria-label={t('app.photos.details')}>
-            {/* oxlint-disable-next-line nextjs/no-img-element -- Vite host displaying bounded local image data. */}
             <img
                 className='prototype-photo'
                 src={photo.asset.data}

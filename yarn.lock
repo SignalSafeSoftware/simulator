@@ -648,6 +648,7 @@ __metadata:
     "@signalsafe/simulator-core": "npm:0.7.4"
     "@signalsafe/simulator-device": "npm:0.22.3"
     c8: "npm:^12.0.0"
+    oxlint: "npm:1.98.0"
     playwright: "npm:1.66.0"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
@@ -659,6 +660,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@signalsafe/simulator-workspace@workspace:."
   dependencies:
+    oxlint: "npm:1.98.0"
     semver: "npm:7.8.6"
     yaml: "npm:^2.8.2"
   languageName: unknown

@@ -99,7 +99,7 @@ export function Preview({
 }
 function SessionPreview({
   value,
-  context,
+  context: { onStartingPositionChange },
 }: Readonly<{ value: SimulatorDevicePayload; context: SimulatorEditorPreviewContext }>) {
   const payload = useMemo(() => fullDeviceToPayload(value), [value]);
   const [state, setState] = useState(() => getInitialSessionState(payload));
@@ -118,8 +118,8 @@ function SessionPreview({
       target = { kind: "contact", id: contactId };
     else if (value.entry_point?.app === app && value.entry_point?.screen === screen)
       target = value.entry_point.target;
-    context.onStartingPositionChange?.({ app, screen, ...(target ? { target } : {}) });
-  }, [state.view, contactId, context.onStartingPositionChange, value.entry_point]);
+    onStartingPositionChange?.({ app, screen, ...(target ? { target } : {}) });
+  }, [state.view, contactId, onStartingPositionChange, value.entry_point]);
   return (
     <div className="example-device">
       <div className="simulator-root simulator-host-device">

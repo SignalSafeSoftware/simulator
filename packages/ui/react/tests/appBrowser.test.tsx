@@ -182,7 +182,6 @@ describe('installBrowserBridge', () => {
 
     it('runs as serialized sandbox script text', () => {
         dispose();
-        // eslint-disable-next-line no-new-func -- evaluates the sandbox script as the iframe would
         const stop = new Function(`return ${browserBridgeSource(config)}`)() as () => void;
         mount(
             '<form id="f" data-simulator-action="save"><input name="a" value="1" data-simulator-capture="true"></form>',

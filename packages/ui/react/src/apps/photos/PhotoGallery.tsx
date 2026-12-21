@@ -22,7 +22,6 @@ export default function PhotoGallery({
             <div className='prototype-gallery'>
                 {photos.records.map((item) => (
                     <button className={SIM_BTN_OUTLINE} key={item.id} onClick={() => onOpen(item)}>
-                        {/* oxlint-disable-next-line nextjs/no-img-element -- Vite app with bounded local image assets. */}
                         <img
                             loading='lazy'
                             src={item.asset.data}
