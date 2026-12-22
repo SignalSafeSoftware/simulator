@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { copyRuntimeArtifacts } from '../scripts/copy-runtime-artifacts.mjs';
 import { prepareRuntimeConsumer } from '../scripts/prepare-runtime-consumer.mjs';
 import { runtimeDirectory, runtimeTarball } from '../scripts/runtime-tool-paths.mjs';
-import { systemTarCommand } from '../scripts/smoke-package-checks.mjs';
+import { systemTarCommand } from '../../../scripts/smoke-package-checks.mjs';
 
 const roots = [];
 const originalArguments = process.argv;

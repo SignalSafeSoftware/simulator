@@ -3,7 +3,7 @@ import { readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runtimeDirectory, runtimeTarball } from './runtime-tool-paths.mjs';
-import { systemTarCommand } from './smoke-package-checks.mjs';
+import { systemTarCommand } from '../../../scripts/smoke-package-checks.mjs';
 
 export function prepareRuntimeConsumer() {
     const artifacts = runtimeDirectory('runtime-artifacts');

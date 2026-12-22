@@ -4,7 +4,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runSmokePackage } from '../scripts/smoke-package-lib.mjs';
-import { systemTarCommand, verifyTarballContents } from '../scripts/smoke-package-checks.mjs';
 
 vi.mock('node:child_process', () => ({ execFileSync: vi.fn() }));
 const execute = vi.mocked(execFileSync);
@@ -37,47 +36,6 @@ function respond(command, args) {
 }
 
 describe('standalone package tooling', () => {
-    it('selects the system tar command for the platform', () => {
-        expect(systemTarCommand('win32')).toBe(String.raw`C:\Windows\System32\tar.exe`);
-        expect(systemTarCommand('linux')).toBe('/usr/bin/tar');
-        expect(systemTarCommand()).toBe('/usr/bin/tar');
-    });
-    it('rejects missing declarations and private members while honoring declared export entries', () => {
-        execute.mockReturnValue(members.join('\n'));
-        verifyTarballContents('fixture.tgz', {
-            main: './dist/index.js',
-            types: './dist/index.d.ts',
-            exports: {
-                '.': { import: './dist/index.js', types: './dist/index.d.ts' },
-                './string': './dist/index.js',
-                './null': null,
-                './empty': {},
-            },
-        });
-        verifyTarballContents('fixture.tgz', {});
-        expect(execute).toHaveBeenCalledWith('/usr/bin/tar', ['-tf', 'fixture.tgz'], {
-            encoding: 'utf8',
-        });
-        execute.mockReturnValue(members.filter((name) => !name.endsWith('.d.ts')).join('\n'));
-        expect(() => verifyTarballContents('fixture.tgz', { types: './dist/index.d.ts' })).toThrow(
-            'missing required path',
-        );
-        for (const member of [
-            'tests/private.ts',
-            'coverage/lcov.info',
-            'node_modules/private.js',
-            '.env',
-            'src/private.ts',
-            'scripts/private.mjs',
-            '.github/private.yml',
-            'README.standalone.md',
-            'prompts/private.md',
-            'logs/PROMPT_LOG.txt',
-        ]) {
-            execute.mockReturnValue([...members, `package/${member}`].join('\n'));
-            expect(() => verifyTarballContents('fixture.tgz', {})).toThrow('unwanted path');
-        }
-    });
     it('verifies exact packed consumer manifests and generated runtime/type probes', () => {
         const root = fixture({
             dependencies: {

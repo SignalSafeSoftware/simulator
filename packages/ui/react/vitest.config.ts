@@ -43,7 +43,6 @@ export default defineConfig({
                 'scripts/clean-dist.mjs',
                 'scripts/fix-node-esm-relative-imports.mjs',
                 'scripts/smoke-package-lib.mjs',
-                'scripts/smoke-package-checks.mjs',
                 'scripts/prepare-runtime-consumer.mjs',
                 'scripts/copy-runtime-artifacts.mjs',
                 'scripts/runtime-artifact-paths.mjs',

@@ -111,6 +111,11 @@ export function createSmokeTest(packageRoot, checks) {
                 cwd: consumerDir,
                 stdio: 'inherit',
             });
+            execFileSync(
+                npm,
+                ['audit', '--package-lock-only', '--include=dev', '--include=optional', '--include=peer', '--audit-level=info'],
+                { cwd: consumerDir, stdio: 'inherit' },
+            );
             if (config.runtimeChecks?.length)
                 runRuntimeChecks(consumerDir, pkg.name, config.runtimeChecks);
             if (config.typecheckSubpaths?.length)

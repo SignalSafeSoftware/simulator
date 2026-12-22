@@ -1,3 +1,4 @@
+import { systemTarCommand, verifyTarballContents, runExampleChecks } from '../scripts/smoke-package-checks.mjs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -159,7 +160,8 @@ test('builds without path aliases, normalizes output, then runs installed probes
     });
     assert.equal(fs.readFileSync(output, 'utf8'), "import './value.js';");
     assert.deepEqual(calls[0], ['run', 'build']);
-    assert.equal(calls.length, 7);
+    assert.equal(calls.length, 8);
+    assert.ok(calls.some(([name, ...args]) => name === 'audit' && args.includes('--audit-level=info')));
     assert.deepEqual(calls.at(-1), ['examples']);
     assert.equal(fs.existsSync(consumer), false);
     assert.equal(fs.existsSync(path.join(dir, '.smoke-tsconfig.build.json')), false);
@@ -208,4 +210,38 @@ test('cleans temporary directories on malformed pack output and failed installat
     assert.throws(() => run({}), /install failed/);
     assert.equal(fs.existsSync(consumer), false);
     assert.equal(fs.existsSync(pack), false);
+});
+
+test('requires declared archive paths, excludes private files and runs installed examples', (t) => {
+    const calls = [];
+    let listing = ['package/package.json', 'package/README.md', 'package/LICENSE',
+        'package/dist/index.js', 'package/dist/index.d.ts'];
+    const { dir } = fixture(t, (command, args) => {
+        calls.push([command, args]);
+        return listing.join('\n');
+    });
+    assert.equal(systemTarCommand('win32'), String.raw`C:\Windows\System32\tar.exe`);
+    assert.equal(systemTarCommand('linux'), '/usr/bin/tar');
+    const entry = { import: './dist/index.js', types: './dist/index.d.ts' };
+    verifyTarballContents('fixture.tgz', {
+        main: entry.import, types: entry.types,
+        exports: { '.': entry, './string': entry.import, './null': null, './empty': {} },
+    });
+    assert.deepEqual(calls[0], [systemTarCommand(), ['-tf', 'fixture.tgz']]);
+    verifyTarballContents('fixture.tgz', {});
+    listing.pop();
+    assert.throws(() => verifyTarballContents('fixture.tgz', { types: entry.types }), /missing required path/);
+    for (const member of [
+        'tests/private.ts', 'coverage/lcov.info', 'node_modules/private.js', '.env', 'src/private.ts',
+        'scripts/private.mjs', '.github/private.yml', 'README.standalone.md', 'prompts/private.md', 'logs/PROMPT_LOG.txt',
+    ]) {
+        listing.push('package/' + member);
+        assert.throws(() => verifyTarballContents('fixture.tgz', {}), /unwanted path/);
+        listing.pop();
+    }
+    fs.mkdirSync(path.join(dir, 'docs/examples'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'docs/examples/example.ts'), 'export {};');
+    runExampleChecks(dir, dir, ['example.ts']);
+    assert.equal(calls.at(-2)[1][1], '-p');
+    assert.equal(calls.at(-1)[1][0], path.join(dir, 'examples-dist/example.js'));
 });

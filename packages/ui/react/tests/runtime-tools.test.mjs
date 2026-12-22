@@ -22,7 +22,7 @@ import {
     runtimeDirectory,
     writeNewArtifact,
 } from '../scripts/runtime-artifact-paths.mjs';
-import { systemTarCommand } from '../scripts/smoke-package-checks.mjs';
+import { systemTarCommand } from '../../../../scripts/smoke-package-checks.mjs';
 
 vi.mock('node:fs', async (original) => {
     const filesystem = await original();

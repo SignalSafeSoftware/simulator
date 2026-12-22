@@ -7,7 +7,7 @@ import {
     runtimeDirectory,
     writeNewArtifact,
 } from './runtime-artifact-paths.mjs';
-import { systemTarCommand } from './smoke-package-checks.mjs';
+import { systemTarCommand } from '../../../../scripts/smoke-package-checks.mjs';
 
 export function prepareRuntimeConsumer(temporary) {
     const artifacts = runtimeDirectory(temporary, 'artifacts');

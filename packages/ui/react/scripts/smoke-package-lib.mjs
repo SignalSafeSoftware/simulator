@@ -1,5 +1,8 @@
 import path from 'node:path';
-import { verifyTarballContents, runExampleChecks } from './smoke-package-checks.mjs';
+import {
+    verifyTarballContents,
+    runExampleChecks,
+} from '../../../../scripts/smoke-package-checks.mjs';
 
 import { createSmokeTest } from '../../../../scripts/smoke-consumer.mjs';
 
