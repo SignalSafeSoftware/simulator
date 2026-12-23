@@ -8,7 +8,7 @@ trap 'rm -rf "$consumer"' EXIT
 for folder in "$candidate"/*; do
   (cd "$folder" && shasum -a 256 -c SHA256SUMS)
 done
-export PACKAGE_ROOT=$PWD
+export PACKAGE_ROOT=$PWD CANDIDATE_ROOT=$candidate
 locations=$(node scripts/workspaces.mjs)
 export WORKSPACE_PATHS=$locations
 cd "$consumer"
@@ -17,6 +17,8 @@ npm install --no-audit --strict-peer-deps --engine-strict --ignore-scripts --no-
 npm ls --all > graph.txt
 npm audit --audit-level=info --include=peer --include=optional --include=dev
 node --input-type=module <<'NODE'
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
@@ -37,8 +39,12 @@ for (const [name, spec] of Object.entries(manifest.dependencies)) {
   assert.match(lock.packages[paths[0]].resolved, /^file:/);
   const pkg = JSON.parse(readFileSync(paths[0] + '/package.json'));
   assert.equal(pkg.name, name);
-  const source = JSON.parse(readFileSync(root + '/' + locations[name.split('/')[1]] + '/package.json'));
+  const slug = name.split('/')[1];
+  const source = JSON.parse(readFileSync(root + '/' + locations[slug] + '/package.json'));
   assert.equal(pkg.version, source.version);
+  const file = join(process.env.CANDIDATE_ROOT, slug, 'signalsafe-' + slug + '-' + source.version + '.tgz');
+  const integrity = 'sha512-' + createHash('sha512').update(readFileSync(file)).digest('base64');
+  assert.equal(lock.packages[paths[0]].integrity, integrity, 'Unexpected installed archive for ' + name);
   assert.deepEqual(pkg.exports, source.exports);
   for (const entry of Object.keys(pkg.exports)) {
     const path = name + entry.slice(1);

@@ -87,11 +87,28 @@ Before handoff, abandon the rehearsal and keep using the original repository. Af
 | `release:next` | `X.Y.Z-next.N` or `X.Y.Z-rc.N` | prerelease | `next` |
 | `release:stable` | `X.Y.Z` | production | `latest` |
 
-Ordinary verification uses **none** and a blank candidate. It compares offline
-`yarn npm publish --dry-run` output with the consumer-tested archive, normalizing
-only JSON formatting in the manifest. It can test occupied versions. The approved
-dry run rejects them and repeats verification on the selected archive. Independent
-consumer checks still use npm. Python distributions are outside the Yarn workflow.
+Ordinary verification uses **none** and a blank candidate. After installing the
+policy requirements, run the same read-only workflow check as the plan job.
+
+```sh
+python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --yarn-rehearsal --repository SignalSafeSoftware/simulator
+```
+
+On Node 24, npm defines the package contents with lifecycle scripts disabled.
+Yarn 4.19.0 checks the proposed registry, access, channel and file list offline.
+It packs the candidate and compares every file with the npm input, allowing
+only JSON formatting differences in the manifest. The clean React 18 and 19
+consumers install those final Yarn archives. The receipt records their SHA-256
+and SHA-512 integrity values.
+
+The approved replay downloads the candidate and receipt by separate artifact
+IDs from the same consumer job. It checks the receipt hash and requires exact
+compressed bytes on replay. Occupied versions can be tested but cannot be
+approved. Changes to reviewed workflows or rehearsal helpers require a fresh
+review before changing the shared verifier's digest.
+
+Rehearsals cannot prove the payload of a future registry request, provide
+publisher evidence or generate release provenance. Keep publishing paused.
 
 Production requires a fresh dispatch for the stable version. No label enables
 registry writes. Live publishing requires a separately reviewed change with
