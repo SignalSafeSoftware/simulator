@@ -127,6 +127,7 @@ jobs:
               yarn run lint
               yarn run format:check
               yarn run build
+              node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
               ;;
             *)
               yarn run lint
@@ -134,16 +135,20 @@ jobs:
               yarn run check:cycles
               yarn run check:duplication
               yarn run build
+              node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
               yarn run typecheck
               if [[ $PACKAGE_SLUG == simulator-device ]]; then
                 yarn run check:gallery
                 yarn build:gallery
+                node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
               fi
               ;;
           esac
           yarn run test:coverage
       - name: Verify the packed public interface
-        run: yarn run smoke:package
+        run: |
+          node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
+          yarn run smoke:package
       - name: Verify packaged UI and examples in Chromium
         if: matrix.node == 24 && matrix.package != 'simulator-core' && matrix.package != 'simulator-react'
         run: |
@@ -180,6 +185,7 @@ jobs:
               cp "$file" "$destination"
             done
           git rev-parse HEAD > "$RUNNER_TEMP/candidate/revision.txt"
+          node "$GITHUB_WORKSPACE/scripts/check-paths.mjs"
           npm pack --ignore-scripts --json --pack-destination "$RUNNER_TEMP/candidate" > "$RUNNER_TEMP/seed.json"
           cd "$GITHUB_WORKSPACE"
           node --input-type=module -e '
@@ -320,7 +326,7 @@ jobs:
         run: |
           yarn dedupe --check
           yarn npm audit --all --recursive
-          node --experimental-test-coverage --test-coverage-include=scripts/audit-dependencies.mjs --test-coverage-include=scripts/rehearse.mjs --test-coverage-include=scripts/release.mjs --test-coverage-include=scripts/collect-simulator.mjs --test-coverage-include=scripts/simulator-evidence.mjs --test-coverage-include=scripts/private-signature.mjs --test-coverage-include=scripts/private-provenance.mjs --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/audit.lcov --test tests/audit-dependencies.test.mjs tests/rehearse.test.mjs tests/release.test.mjs tests/collect-simulator.test.mjs tests/simulator-evidence.test.mjs tests/private-signature.test.mjs
+          node --experimental-test-coverage --test-coverage-include=scripts/audit-dependencies.mjs --test-coverage-include=scripts/rehearse.mjs --test-coverage-include=scripts/release.mjs --test-coverage-include=scripts/check-paths.mjs --test-coverage-include=scripts/collect-simulator.mjs --test-coverage-include=scripts/simulator-evidence.mjs --test-coverage-include=scripts/private-signature.mjs --test-coverage-include=scripts/private-provenance.mjs --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/audit.lcov --test tests/check-paths.test.mjs tests/audit-dependencies.test.mjs tests/rehearse.test.mjs tests/release.test.mjs tests/collect-simulator.test.mjs tests/simulator-evidence.test.mjs tests/private-signature.test.mjs
           npm run audit:dependencies
       - name: Verify the selected archives together with both React peers
         env:

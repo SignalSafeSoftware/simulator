@@ -40,6 +40,7 @@ runs:
         OWNER: ${{ inputs.owner }}
       run: |
         set -euo pipefail
+        node scripts/check-paths.mjs
         yarn install --immutable --mode=skip-build
         # Validate the installed graph for this Node matrix entry, including dev tools.
         query=('[engines]')
@@ -72,3 +73,4 @@ runs:
         if [[ $OWNER == simulator-editor-react || $OWNER == all ]]; then
           npm ci --prefix packages/editor/react/docs/examples/editor --ignore-scripts --engine-strict --strict-peer-deps
         fi
+        node scripts/check-paths.mjs
