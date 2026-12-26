@@ -25,10 +25,10 @@ and simulator actions to the package reducer.
 
 ## Run locally
 
-Use Node 24:
+[Prepare the patched matcher](../../../../../../docs/dependency-patches.md#isolated-npm-fixtures) at the repository root first. Use Node 24:
 
 ```sh
-npm ci
+npm ci --ignore-scripts --engine-strict --strict-peer-deps
 npm run dev
 ```
 

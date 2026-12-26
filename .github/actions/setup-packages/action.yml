@@ -67,10 +67,16 @@ runs:
           all) yarn build:workspaces ;;
           *) exit 1 ;;
         esac
+        if [[ $OWNER == simulator-device || $OWNER == simulator-editor-react || $OWNER == all ]]; then
+          mkdir -p artifacts
+          npm pack ./node_modules/picomatch --ignore-scripts --pack-destination artifacts
+        fi
         if [[ $OWNER == simulator-device || $OWNER == all ]]; then
+          node -e 'require("./scripts/audit-dependencies.mjs").checkFixtureMatcher("packages/device/react/docs/examples/local-apps")'
           npm ci --prefix packages/device/react/docs/examples/local-apps --engine-strict --ignore-scripts --strict-peer-deps
         fi
         if [[ $OWNER == simulator-editor-react || $OWNER == all ]]; then
+          node -e 'require("./scripts/audit-dependencies.mjs").checkFixtureMatcher("packages/editor/react/docs/examples/editor")'
           npm ci --prefix packages/editor/react/docs/examples/editor --ignore-scripts --engine-strict --strict-peer-deps
         fi
         node scripts/check-paths.mjs

@@ -4,9 +4,9 @@
 - [Repository](https://github.com/SignalSafeSoftware/simulator-editor-react)
 - [Related device demo](https://signalsafesoftware.github.io/simulator-device/)
 
-Run with Node 24:
+[Prepare the patched matcher](../../../../../../docs/dependency-patches.md#isolated-npm-fixtures) at the repository root first. Run with Node 24:
 
-    npm ci --ignore-scripts
+    npm ci --ignore-scripts --engine-strict --strict-peer-deps
     npm run dev
     npm run build
 

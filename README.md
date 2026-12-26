@@ -38,7 +38,7 @@ Use a full base commit ID in place of the merge-base expression when no local ma
 
 Run library scripts with `yarn workspace @signalsafe/simulator-core typecheck` or from the owning directory with `yarn typecheck`. The root npm audit adapter uses npm 11.21.2 to check every registry version in the Yarn lock, including optional packages for other platforms. It creates its advisory inventory in a temporary directory.
 
-The Device and Editor examples verify published packages independently of local workspace links. Install each from its own npm lock with `npm ci --ignore-scripts --engine-strict --strict-peer-deps` inside `packages/device/react/docs/examples/local-apps` and `packages/editor/react/docs/examples/editor` before testing those owners. The theme’s browser fixture uses the built Device workspace.
+[Prepare the patched matcher](docs/dependency-patches.md#isolated-npm-fixtures) at the repository root first. The Device and Editor examples verify published packages independently of local workspace links. Install each from its own npm lock with `npm ci --ignore-scripts --engine-strict --strict-peer-deps` inside `packages/device/react/docs/examples/local-apps` and `packages/editor/react/docs/examples/editor` before testing those owners. The theme’s browser fixture uses the built Device workspace.
 
 The theme’s c8 coverage tool still pulls in test-exclude 8.0.0. Its glob and minimatch ranges resolve to vulnerable releases. The workspace retains the prior narrow security pins on that parent only. The theme owner should remove them when the coverage tool resolves patched versions directly, then repeat both audits and the full per-file coverage checks.
 
