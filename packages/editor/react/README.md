@@ -53,7 +53,7 @@ Coverage requires 100% statements, branches, functions and lines per eligible fi
 
 After scanning the exact checkout revision, CI verifies raw overall and new-code uncovered counts, all active code findings including Accepted records, hotspot review and overall/new dependency risks at every severity. Missing or mismatched analysis evidence fails verification. The `sonar-verification-<revision>` artifact records these checks independently of the quality-gate badge.
 
-The native inventory in the workspace root’s `sonar-coverage.json` includes the shared verifier's separately measured 100% Python branch coverage and verifies that eligible files are included in Sonar analysis. The editor’s `src/contracts/editorTypes.ts` contains only erased TypeScript declarations. The existing packed-consumer smoke entrypoint and Playwright runner configuration retain their documented test ownership; they do not implement package or example application behavior. See the [CI integration instructions](../../../.codex/skills/sonar-code-audit/references/ci-enforcement.md) for the isolated, hash-pinned Python tooling and coverage commands.
+The native inventory in the workspace root’s `sonar-coverage.json` includes the shared verifier's separately measured 100% Python branch coverage and verifies that eligible files are included in Sonar analysis. The editor’s `src/contracts/editorTypes.ts` contains only erased TypeScript declarations. The existing packed-consumer smoke entrypoint and Playwright runner configuration retain their documented test ownership; they do not implement package or example application behavior.
 
 Current local source versions, ownership and verification limits: [current-state summary](docs/current-state-summary.md).
 

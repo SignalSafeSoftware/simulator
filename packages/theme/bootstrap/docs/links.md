@@ -17,4 +17,4 @@ Core is headless; React and the Bootstrap theme are exercised through the shared
 ## Source examples
 
 - [Portable device example](https://github.com/SignalSafeSoftware/simulator-device/tree/main/docs/examples/local-apps)
-- [Editor example source](https://github.com/SignalSafeSoftware/simulator-editor-react/tree/codex/simulator-editor-release-20261110/docs/examples/editor) (private; review branch until merged)
+- The Simulator source checkout contains the editor example in `packages/editor/react/docs/examples/editor`.
