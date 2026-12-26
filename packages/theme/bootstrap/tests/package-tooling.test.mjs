@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 async function withPackage(change, expected) {
     const fixture = mkdtempSync(join(tmpdir(), 'theme-package-contract-'));
     try {
-        for (const file of ['src', 'styles.css', 'appearance.js', 'appearance.d.ts', 'package.json']) {
+        for (const file of ['src', 'docs/THIRD-PARTY-NOTICES.txt', 'styles.css', 'appearance.js', 'appearance.d.ts', 'package.json']) {
             cpSync(join(root, file), join(fixture, file), { recursive: true });
         }
         const edit = (file, update) => {
@@ -40,7 +40,7 @@ test('packed CLI uses only its runner-owned directory and rejects unsupported ar
     try {
         const packed = join(temporary, 'theme-package', 'package');
         mkdirSync(packed, { recursive: true });
-        for (const file of ['src', 'styles.css', 'appearance.js', 'appearance.d.ts', 'package.json']) {
+        for (const file of ['src', 'docs/THIRD-PARTY-NOTICES.txt', 'styles.css', 'appearance.js', 'appearance.d.ts', 'package.json']) {
             cpSync(join(root, file), join(packed, file), { recursive: true });
         }
         assert.match(execFileSync(process.execPath, ['scripts/smoke-package.mjs', '--packed'], { cwd: root, env, encoding: 'utf8' }), /smoke:package OK/);

@@ -157,6 +157,7 @@ export async function smokePackage(directory = root) {
         throw new Error('Expected a package directory without a symbolic link');
     }
     const packageRoot = realpathSync(requested);
+    packagePath(packageRoot, 'docs/THIRD-PARTY-NOTICES.txt');
     const tokens = checkStyles(packageRoot);
     checkContrast(tokens);
     await checkAppearance(packageRoot, tokens);

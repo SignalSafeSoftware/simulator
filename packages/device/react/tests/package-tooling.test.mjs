@@ -14,6 +14,7 @@ const members = [
     'package/package.json',
     'package/README.md',
     'package/LICENSE',
+    'package/gallery-dist/THIRD-PARTY-NOTICES.txt',
     'package/dist/index.js',
     'package/dist/index.d.ts',
 ];

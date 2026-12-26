@@ -19,3 +19,5 @@ node --test tests/audit-dependencies.test.mjs
 ```
 
 The fixture check pins the path, version and SHA-512 and rejects extra copies. Keep the generated archive out of Git. If integrity fails, check the clean install and package manager versions before changing any pins. When a fixed registry version is available, remove the temporary dev dependency, packing step and fixture assertion together. Regenerate the locks and repeat the matcher, audit and browser checks.
+
+The [upstream license](picomatch-LICENSE.txt) accompanies the source patch.

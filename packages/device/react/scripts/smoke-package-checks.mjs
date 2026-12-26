@@ -10,7 +10,12 @@ export function verifyTarballContents(tgzPath, pkg) {
         .split('\n')
         .filter(Boolean);
 
-    const required = new Set(['package/package.json', 'package/README.md', 'package/LICENSE']);
+    const required = new Set([
+        'package/package.json',
+        'package/README.md',
+        'package/LICENSE',
+        'package/gallery-dist/THIRD-PARTY-NOTICES.txt',
+    ]);
 
     const addPackagePath = (relativePath) => {
         if (!relativePath) {
