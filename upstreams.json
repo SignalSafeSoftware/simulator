@@ -1,7 +1,7 @@
 {
-  "simulator-core": "2c5a6449fc5c55ac6a0586e4cbfb74464af824a8",
-  "simulator-device": "55bf39ec6e0647d1d5ee871ed0c58a97f75c8668",
-  "simulator-editor-react": "f2dbca7beed3fd34febc18eafb019cfe8da05658",
-  "simulator-react": "2c78d65260d32557cb874a077d44e18c939bf02f",
-  "simulator-theme-bootstrap": "a07c78060d0c1f30c3beacf57e437fadc86e6d30"
+  "simulator-core": "8ec2bab32294a729cead0ff7bd5696252e8d2d69",
+  "simulator-device": "88836eeb47cfba35eb8bb33833d024ef8f36e809",
+  "simulator-editor-react": "bfeff87faba711a8f942428ac5cc0ef4f5eb5c08",
+  "simulator-react": "6742e016406d5da5715d54ee3e2bcb91024c673f",
+  "simulator-theme-bootstrap": "92549efb977f0fde411382852f970cfcbc49f7c4"
 }

@@ -2,13 +2,13 @@
 
 This repository groups related packages for coordinated changes and verification. Each package keeps its public npm identity, license and independent version. TreeSpec and TreeSpec Assessment remain independent. The original repositories still own releases and Pages.
 
-| Package | Imported version | Imported toolchain | Upstream commit |
+| Package | Imported version | Imported toolchain | Reviewed snapshot |
 | --- | --- | --- | --- |
-| [@signalsafe/simulator-core](packages/core/) | 0.7.4 | yarn@4.19.0 | [`2c5a6449`](https://github.com/SignalSafeSoftware/simulator-core/commit/2c5a6449fc5c55ac6a0586e4cbfb74464af824a8) |
-| [@signalsafe/simulator-device](packages/device/react/) | 0.22.3 | yarn@4.19.0 | [`55bf39ec`](https://github.com/SignalSafeSoftware/simulator-device/commit/55bf39ec6e0647d1d5ee871ed0c58a97f75c8668) |
-| [@signalsafe/simulator-editor-react](packages/editor/react/) | 0.1.6 | npm (CI 11.21.2) | [`f2dbca7b`](https://github.com/SignalSafeSoftware/simulator-editor-react/commit/f2dbca7beed3fd34febc18eafb019cfe8da05658) |
-| [@signalsafe/simulator-react](packages/ui/react/) | 0.22.4 | yarn@4.19.0 | [`2c78d652`](https://github.com/SignalSafeSoftware/simulator-react/commit/2c78d65260d32557cb874a077d44e18c939bf02f) |
-| [@signalsafe/simulator-theme-bootstrap](packages/theme/bootstrap/) | 0.13.7 | npm (CI 11.21.2) | [`a07c7806`](https://github.com/SignalSafeSoftware/simulator-theme-bootstrap/commit/a07c78060d0c1f30c3beacf57e437fadc86e6d30) |
+| [@signalsafe/simulator-core](packages/core/) | 0.7.4 | yarn@4.19.0 | `8ec2bab3` |
+| [@signalsafe/simulator-device](packages/device/react/) | 0.22.3 | yarn@4.19.0 | `88836eeb` |
+| [@signalsafe/simulator-editor-react](packages/editor/react/) | 0.1.6 | npm (CI 11.21.2) | `bfeff87f` |
+| [@signalsafe/simulator-react](packages/ui/react/) | 0.22.4 | yarn@4.19.0 | `6742e016` |
+| [@signalsafe/simulator-theme-bootstrap](packages/theme/bootstrap/) | 0.13.7 | npm (CI 11.21.2) | `92549efb` |
 
 The root workspace list defines the library directories. `node scripts/workspaces.mjs` resolves their stable package names for CI, coverage and consumer checks. Package selection and proposed tags use the npm name without its scope, independent of directory depth. Keep imports on published subpaths and avoid reaching into sibling source trees.
 
@@ -42,12 +42,9 @@ Run library scripts with `yarn workspace @signalsafe/simulator-core typecheck` o
 
 The theme’s c8 coverage tool still pulls in test-exclude 8.0.0. Its glob and minimatch ranges resolve to vulnerable releases. The workspace retains the prior narrow security pins on that parent only. The theme owner should remove them when the coverage tool resolves patched versions directly, then repeat both audits and the full per-file coverage checks.
 
-The [verification workflow](.github/workflows/ci.yml) builds each supported Node lane and passes the Node 24 archives to clean React 18 and 19 consumers. It checks installed identity, exports, runtime imports and dependency resolution. It verifies the reports against [the coverage inventory](sonar-coverage.json). Main pushes and manual branch runs require a provisioned SonarCloud project, the PACKAGES_SONAR_TOKEN scan secret and a project-specific SONAR_READ_TOKEN with Browse permission. Keep the `sonar-verification` environment restricted to protected main.
-For an approved pre-merge scan, verify the exact revision and temporarily
-allow only that branch. The owner must start a fresh verification with
-no release approval or candidate. Remove the rule immediately after the
-scan and verify main-only access. PR jobs do not request a scan. Keep both
-Sonar credentials in the protected environment before public use.
+The [verification workflow](.github/workflows/ci.yml) builds each supported Node lane and passes the Node 24 archives to clean React 18 and 19 consumers. It checks installed identity, exports, runtime imports and dependency resolution. It verifies the reports against [the coverage inventory](sonar-coverage.json). Protected main pushes and manual main runs require a provisioned SonarCloud project, the PACKAGES_SONAR_TOKEN scan secret and a project-specific SONAR_READ_TOKEN with Browse permission. Keep the `sonar-verification` environment restricted to protected main.
+
+Pull requests and develop pushes run without a credentialed environment. Only protected main can transfer the reviewed coverage reports to a fresh analysis runner. A future public successor requires a reviewed repository ID and a separate main-only `public-sonar-verification` environment with project-scoped credentials. Keep inventory artifacts private.
 
 ## Rehearse releases
 
