@@ -57,7 +57,8 @@
   "homepage": "https://signalsafesoftware.github.io/simulator-device/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SignalSafeSoftware/simulator-theme-bootstrap.git"
+    "url": "git+https://github.com/SignalSafeSoftware/simulator.git",
+    "directory": "packages/theme/bootstrap"
   },
   "bugs": {
     "url": "https://github.com/SignalSafeSoftware/simulator-theme-bootstrap/issues"

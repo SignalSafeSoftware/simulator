@@ -9,7 +9,8 @@
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/SignalSafeSoftware/simulator-editor-react.git"
+        "url": "git+https://github.com/SignalSafeSoftware/simulator.git",
+        "directory": "packages/editor/react"
     },
     "files": [
         "dist",
