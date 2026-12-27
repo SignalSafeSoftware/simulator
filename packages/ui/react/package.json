@@ -667,7 +667,7 @@
         "@signalsafe/simulator-core": "0.7.4",
         "@signalsafe/tree-spec": "^0.4.7",
         "libphonenumber-js": "1.13.18",
-        "lucide-react": "1.93.0"
+        "lucide-react": "1.94.0"
     },
     "peerDependencies": {
         "@signalsafe/simulator-theme-bootstrap": "^0.13.7",
