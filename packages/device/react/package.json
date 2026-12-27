@@ -170,7 +170,7 @@
         "check:release": "node scripts/check-package-artifacts.mjs --release",
         "check:modules": "node ../../../scripts/check-module-boundaries.mjs",
         "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
-        "check:cycles": "npx --yes madge@8.0.0 --circular --extensions ts,tsx src",
+        "check:cycles": "yarn run -T madge --circular --extensions ts,tsx src",
         "check:duplication": "jscpd src --min-lines 8 --min-tokens 70 --threshold 0 --reporters console --silent"
     },
     "dependencies": {
