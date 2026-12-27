@@ -59,7 +59,7 @@ export function setup({
     sources,
     displayMail,
     emailService,
-    readAsset = vi.fn(async (file: File) => asset(file.name)),
+    readAsset = vi.fn((file: File) => Promise.resolve(asset(file.name))),
 }: Options = {}) {
     let current!: HarnessStore;
     const view = render(

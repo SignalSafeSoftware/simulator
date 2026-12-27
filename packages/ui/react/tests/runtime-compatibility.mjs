@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { createSimulatorDatasource } from '@signalsafe/simulator-react/datasource/datasource';
-import { simulatorDatasourceToPayload } from '@signalsafe/simulator-react/datasource/datasource';
+import {
+    createSimulatorDatasource,
+    simulatorDatasourceToPayload,
+} from '@signalsafe/simulator-react/datasource/datasource';
 
 const require = createRequire(import.meta.url);
 const manifest = JSON.parse(

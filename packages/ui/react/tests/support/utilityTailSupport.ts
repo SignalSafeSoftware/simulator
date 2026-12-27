@@ -87,7 +87,7 @@ export function createState(overrides: Record<string, unknown> = {}): SimulatorS
             contactsPanelOpen: false,
             contactsSearchQuery: '',
             actionHistory: [],
-            ...((overrides.view as Record<string, unknown> | undefined) ?? {}),
+            ...(overrides.view as Record<string, unknown> | undefined),
         },
     } as never;
 }

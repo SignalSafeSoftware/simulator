@@ -11,11 +11,11 @@ export function StoreHarness({
     initial,
     prepare,
     children,
-}: {
+}: Readonly<{
     initial?: SimulatorStore;
     prepare?: (store: HarnessStore) => void;
     children: (store: HarnessStore) => ReactNode;
-}) {
+}>) {
     const [, bump] = useReducer((count: number) => count + 1, 0);
     const [store] = useState(() => {
         const created = createTestStore(() => bump(), initial);

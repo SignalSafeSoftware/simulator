@@ -42,28 +42,19 @@ export const BOOTSTRAP_CLASS_DENYLIST = [
     'visually-hidden',
 ] as const;
 
+const standaloneClasses = new Set(['card', 'badge', 'btn', 'rounded', 'small']);
+
 export function classNameContainsBootstrapToken(className: unknown): string | null {
     if (typeof className !== 'string') return null;
     const tokens = className.split(/\s+/);
     for (const token of tokens) {
-        for (const denied of BOOTSTRAP_CLASS_DENYLIST) {
-            if (denied.endsWith('-') || denied.includes(' ')) {
-                if (className.includes(denied)) return denied;
-                continue;
-            }
-            if (token === denied || token.startsWith(`${denied}-`)) {
-                return denied;
-            }
-        }
-        if (
-            token === 'card' ||
-            token === 'badge' ||
-            token === 'btn' ||
-            token === 'rounded' ||
-            token === 'small'
-        ) {
-            return token;
-        }
+        const denied = BOOTSTRAP_CLASS_DENYLIST.find((entry) =>
+            entry.endsWith('-') || entry.includes(' ')
+                ? className.includes(entry)
+                : token === entry || token.startsWith(`${entry}-`),
+        );
+        if (denied) return denied;
+        if (standaloneClasses.has(token)) return token;
     }
     return null;
 }

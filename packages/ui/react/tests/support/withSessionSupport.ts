@@ -194,7 +194,7 @@ export function createState(overrides: Record<string, unknown> = {}) {
             },
             directory: [{ id: 'd1', label: 'Directory', number: '+15550000004' }],
             home: { widgets: [], featuredApps: [], settingsSections: [] },
-            ...((overrides.payload as Record<string, unknown> | undefined) ?? {}),
+            ...(overrides.payload as Record<string, unknown> | undefined),
         },
         view: {
             activeApp: 'phone',
@@ -207,7 +207,7 @@ export function createState(overrides: Record<string, unknown> = {}) {
             contactsPanelOpen: false,
             contactsSearchQuery: '',
             actionHistory: [],
-            ...((overrides.view as Record<string, unknown> | undefined) ?? {}),
+            ...(overrides.view as Record<string, unknown> | undefined),
         },
     } as never;
 }
