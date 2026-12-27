@@ -6,10 +6,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const repository = 'SignalSafeSoftware/simulator';
-const repositoryID = '1503420420';
+const repositoryID = '1513343448';
 const ownerID = '274973613';
 const workflow = '.github/workflows/ci.yml';
-const workflowID = '460518279';
+const workflowID = '469915057';
 const packages = [
     'simulator-core',
     'simulator-device',

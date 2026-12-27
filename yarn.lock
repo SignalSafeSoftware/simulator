@@ -680,7 +680,6 @@ __metadata:
     madge: "npm:8.0.0"
     oxlint: "npm:1.98.0"
     semver: "npm:7.8.6"
-    typescript: "npm:^5.9.3"
     yaml: "npm:^2.8.2"
   languageName: unknown
   linkType: soft
