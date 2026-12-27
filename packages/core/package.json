@@ -6,7 +6,8 @@
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/SignalSafeSoftware/simulator-core.git"
+        "url": "git+https://github.com/SignalSafeSoftware/simulator.git",
+        "directory": "packages/core"
     },
     "bugs": {
         "url": "https://github.com/SignalSafeSoftware/simulator-core/issues"
