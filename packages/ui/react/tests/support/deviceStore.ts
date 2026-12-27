@@ -9,7 +9,13 @@ import type {
 import type { SimulatorStore } from '@signalsafe/simulator-core/apps/contracts';
 
 /** Runs synchronous work and reports thrown errors as rejections, like an async method. */
-const settle = <T>(run: () => T): Promise<T> => new Promise((resolve) => resolve(run()));
+function settle<T>(run: () => T): Promise<T> {
+    try {
+        return Promise.resolve(run());
+    } catch (error) {
+        return Promise.reject(error);
+    }
+}
 
 /** In-memory DeviceStore for tests. */
 export function createTestStore(

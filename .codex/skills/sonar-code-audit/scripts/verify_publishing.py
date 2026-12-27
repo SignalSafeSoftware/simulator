@@ -1093,7 +1093,7 @@ YARN_REHEARSALS = {
         gates=("complete", "verify", "slide"),
     ),
     "SignalSafeSoftware/simulator": YarnRehearsal(
-        "eba5af7e5b3e7fc2fd657a753ef320071213b9eac33841e7f21643a645b114ef",
+        "7b44b4766f79e67f6dc8a9586085e20cb3434cad244b311c7428cca1a6ef9a29",
         planned_inputs("simulator") + (
             "scripts/smoke-consumer.mjs",
             "scripts/smoke-package-checks.mjs",

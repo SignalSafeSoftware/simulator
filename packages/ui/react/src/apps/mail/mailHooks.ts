@@ -23,7 +23,7 @@ export function useMailPersist(store: DeviceStore) {
             setError(t('app.mail.limits'));
             return false;
         }
-        return store.put('mail', parsed.data);
+        return await store.put('mail', parsed.data);
     }
     return { error, setError, persist };
 }

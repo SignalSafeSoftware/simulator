@@ -22,7 +22,7 @@ async function stylesheets(directory) {
         if (entry.isDirectory()) {
             for (const [key, value] of await stylesheets(absolute)) files.set(key, value);
         } else if (entry.isFile() && entry.name.endsWith('.css')) {
-            files.set('/' + relative(themeRoot, absolute).split('\\').join('/'), await readFile(absolute));
+            files.set('/' + relative(themeRoot, absolute).replaceAll('\\', '/'), await readFile(absolute));
         }
     }
     return files;

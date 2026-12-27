@@ -1,5 +1,4 @@
 import { render } from '@testing-library/react';
-import { createElement } from 'react';
 import { expect, vi } from 'vitest';
 import SimulatorErrorBoundary, {
     type SimulatorErrorBoundaryProps,
@@ -15,7 +14,9 @@ export function renderFailedSimulator(options: Omit<SimulatorErrorBoundaryProps,
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
         const view = render(
-            createElement(SimulatorErrorBoundary, { ...options, children: createElement(Boom) }),
+            <SimulatorErrorBoundary {...options}>
+                <Boom />
+            </SimulatorErrorBoundary>,
             { onCaughtError },
         );
         expect(onCaughtError).toHaveBeenCalledExactlyOnceWith(

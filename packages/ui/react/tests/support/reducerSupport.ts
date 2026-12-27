@@ -85,7 +85,7 @@ export function createState(overrides: Record<string, unknown> = {}): SimulatorS
             messages: { screen: 'threads', stack: [], visibleCount: 0 },
             internet: { screen: 'landing', stack: [] },
             home: { screen: 'home' },
-            ...((overrides.view as Record<string, unknown> | undefined) ?? {}),
+            ...(overrides.view as Record<string, unknown> | undefined),
         },
     } as never;
 }

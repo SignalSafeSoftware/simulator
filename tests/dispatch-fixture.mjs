@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -11,7 +12,8 @@ const git = (...args) => execFileSync('/usr/bin/git',
     { encoding: 'utf8', env: { TMPDIR: tmpdir(), GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' } }).trim();
 export const revision = git('rev-parse', 'HEAD');
 const tree = git('rev-parse', 'HEAD^{tree}');
-export function bundle(t, source = { revision, tree }) {
+const checkout = Object.freeze({ revision, tree });
+export function bundle(t, source = checkout) {
     const { revision, tree } = source;
     const base = mkdtempSync(join(tmpdir(), 'simulator-observe-'));
     t.after(() => rmSync(base, { recursive: true, force: true }));
@@ -60,7 +62,7 @@ export function bundle(t, source = { revision, tree }) {
                 else writeFileSync(join(cwd, name), bytes);
             }
             const file = join(directory, slot + '.zip');
-            execFileSync('zip', ['-qy', file, ...Object.keys(items)], { cwd });
+            execFileSync('/usr/bin/zip', ['-qy', file, ...Object.keys(items)], { cwd });
             context.artifacts[slot] = { id: String(++index), digest: 'sha256:' + sha(readFileSync(file)) };
         }
         const raw = JSON.stringify(context);
@@ -106,6 +108,7 @@ export function dispatchFixture(t, jobs, wire, version = '97.0.0', slot = 'simul
     const baseline = read('docs/release-baseline.json');
     for (const p of receipt.packages) p.previous = baseline[p.name.slice('@signalsafe/'.length)];
     const pkg = receipt.packages.find(p => p.name === manifest.name);
+    assert.ok(pkg, 'Missing candidate in rehearsal receipt');
     pkg.status = 'unpublished';
     artifacts.candidate = { [pkg.filename]: approved.archive };
     context.event = 'workflow_dispatch';

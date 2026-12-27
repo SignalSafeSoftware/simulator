@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { createInitialTreeSpecSession } from '@signalsafe/simulator-core/session';
-import { dispatchTreeSpecChoice } from '@signalsafe/simulator-core/session';
-import { serializeTreeSpecSession } from '@signalsafe/simulator-core/session';
-import { restoreTreeSpecSession } from '@signalsafe/simulator-core/session';
+import {
+    createInitialTreeSpecSession,
+    dispatchTreeSpecChoice,
+    serializeTreeSpecSession,
+    restoreTreeSpecSession,
+} from '@signalsafe/simulator-core/session';
 
 const require = createRequire(import.meta.url);
 const manifest = JSON.parse(

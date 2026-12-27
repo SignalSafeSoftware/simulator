@@ -8,12 +8,12 @@ export REVISION
 if [[ ${GITHUB_ACTIONS:-} == true ]]; then
   : "${GITHUB_RUN_ID:?}" "${GITHUB_RUN_ATTEMPT:?}" "${GITHUB_SHA:?}"
 fi
-test "$REVISION" = "${GITHUB_SHA:-$REVISION}"
+[[ "$REVISION" == "${GITHUB_SHA:-$REVISION}" ]]
 node scripts/plan.mjs release | cmp - coverage/release-plan.json
 for dir in "$CANDIDATES"/*; do
   if [[ ${dir##*/} == simulator-device ]]; then
     tar -xOf "$dir"/*.tgz package/gallery-dist/index.html > "$dir/gallery.html"
-    test -s "$dir/gallery.html"
+    [[ -s "$dir/gallery.html" ]]
   fi
 done
 node scripts/workspaces.mjs > coverage/workspaces.json
