@@ -125,7 +125,7 @@ publisher evidence or generate release provenance. Keep publishing paused.
 ### Stage-only beta pilot
 
 Leave `stage_beta` off for ordinary verification and dry replays. The only
-eligible candidate is `@signalsafe/simulator-theme-bootstrap@0.14.0-beta.0`.
+eligible candidate is `@signalsafe/simulator-react@0.23.0-beta.0`.
 First prepare a reviewed version PR, check sibling ranges and the immutable
 install, and review the updated source fingerprint. Leave the package filter blank to include all consumers.
 
