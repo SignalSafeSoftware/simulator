@@ -103,7 +103,7 @@ Ordinary verification uses **none** and a blank candidate. After installing the
 policy requirements, run the same read-only workflow check as the plan job.
 
 ```sh
-python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --yarn-rehearsal --repository SignalSafeSoftware/simulator
+python .codex/skills/sonar-code-audit/scripts/verify_publishing.py --root . --yarn-stage-pilot --repository SignalSafeSoftware/simulator
 ```
 
 On Node 24, npm defines the package contents with lifecycle scripts disabled.
@@ -122,7 +122,34 @@ review before changing the shared verifier's digest.
 Rehearsals cannot prove the payload of a future registry request, provide
 publisher evidence or generate release provenance. Keep publishing paused.
 
-Production requires a fresh dispatch for the stable version. No label enables
-registry writes. Live publishing requires a separately reviewed change with
-current publisher inventory, trusted authentication, verified provenance and all
-release checks. There is no publish switch, token fallback or OIDC write permission.
+### Stage-only beta pilot
+
+Leave `stage_beta` off for ordinary verification and dry replays. The only
+eligible candidate is `@signalsafe/simulator-core@0.8.0-beta.0`.
+First prepare a reviewed version PR, check sibling ranges and the immutable
+install, and review the updated source fingerprint. Leave the package filter blank to include all consumers.
+
+1. Verify the main-only `npm` environment and the entire [stage policy](.github/stage-policy.json)
+   against authenticated npm settings. Only `createStagedPackage` is allowed.
+   Require two-factor authentication with token bypass disabled, an empty
+   queue and independent readback access. Keep production paused.
+2. Reserve one run in the repository variable `NPM_STAGE_REVIEW`. Set
+   `revision` to the exact main merge SHA, `number` to the next CI run number
+   as a string and `inventory` to the complete [reviewed snapshot](.codex/skills/sonar-code-audit/references/publishing-enforcement.md).
+   The observer must be `denverprogrammer` and the observation less than one
+   hour old at both checks. Set `tokenBypassDisabled`, `queueEmpty` and
+   `independentReadbackReady` to true only after verification. Include no secrets.
+3. Only the owner may opt in on the first attempt with `release:beta`,
+   `prerelease` approval and the exact candidate. Both replay and staging
+   validate the same-run evidence. Only the staging job can request OIDC.
+   Yarn verifies the signed request and submits it once. Remove the reservation
+   after the attempt. Reconcile ambiguous outcomes with npm before any retry.
+4. Retain the one-day proof and digest. Independently run [reviewStage](scripts/stage.mjs)
+   against the signed request and authenticated stage download. Check the ID,
+   publisher, package, version, time, tag, access and exact archive. Check any
+   returned signature and record unknown retention if npm omits it.
+
+**Approving a stage publishes it.** Leave it pending until separately authorized.
+After approval, use [verifyPublished](scripts/registry-evidence.mjs) to verify
+the downloaded bytes, tag, registry signature, attestation and provenance.
+Block promotion and adoption until independent consumer checks pass.

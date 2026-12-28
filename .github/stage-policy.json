@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "repository": "SignalSafeSoftware/simulator",
+  "publishers": [
+    {
+      "registry": "npm",
+      "package": "@signalsafe/simulator-core",
+      "owner": "SignalSafeSoftware",
+      "repository": "simulator",
+      "workflow": "ci.yml",
+      "environment": "npm",
+      "permissions": [
+        "createStagedPackage"
+      ]
+    },
+    {
+      "registry": "npm",
+      "package": "@signalsafe/simulator-device",
+      "owner": "SignalSafeSoftware",
+      "repository": "simulator",
+      "workflow": "ci.yml",
+      "environment": "npm",
+      "permissions": [
+        "createStagedPackage"
+      ]
+    },
+    {
+      "registry": "npm",
+      "package": "@signalsafe/simulator-editor-react",
+      "owner": "SignalSafeSoftware",
+      "repository": "simulator",
+      "workflow": "ci.yml",
+      "environment": "npm",
+      "permissions": [
+        "createStagedPackage"
+      ]
+    },
+    {
+      "registry": "npm",
+      "package": "@signalsafe/simulator-react",
+      "owner": "SignalSafeSoftware",
+      "repository": "simulator",
+      "workflow": "ci.yml",
+      "environment": "npm",
+      "permissions": [
+        "createStagedPackage"
+      ]
+    },
+    {
+      "registry": "npm",
+      "package": "@signalsafe/simulator-theme-bootstrap",
+      "owner": "SignalSafeSoftware",
+      "repository": "simulator",
+      "workflow": "ci.yml",
+      "environment": "npm",
+      "permissions": [
+        "createStagedPackage"
+      ]
+    }
+  ]
+}
