@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/simulator-editor-react",
-    "version": "0.1.6",
+    "version": "0.2.0-beta.0",
     "description": "Controlled React authoring workspace and panels for SignalSafe simulator data.",
     "homepage": "https://signalsafesoftware.github.io/simulator-editor-react/",
     "bugs": {
