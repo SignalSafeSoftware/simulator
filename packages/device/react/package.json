@@ -175,7 +175,7 @@
         "check:duplication": "jscpd src --min-lines 8 --min-tokens 70 --threshold 0 --reporters console --silent"
     },
     "dependencies": {
-        "@signalsafe/simulator-core": "0.7.4",
+        "@signalsafe/simulator-core": "0.7.4 || 0.8.0-beta.0",
         "@signalsafe/simulator-react": "0.22.4",
         "@signalsafe/simulator-theme-bootstrap": "0.13.7",
         "lucide-react": "1.93.0"
