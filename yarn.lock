@@ -557,13 +557,13 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@signalsafe/simulator-device@npm:0.22.3, @signalsafe/simulator-device@workspace:packages/device/react":
+"@signalsafe/simulator-device@npm:0.22.3 || 0.23.0-beta.0, @signalsafe/simulator-device@workspace:packages/device/react":
   version: 0.0.0-use.local
   resolution: "@signalsafe/simulator-device@workspace:packages/device/react"
   dependencies:
     "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0-beta.0"
-    "@signalsafe/simulator-react": "npm:0.22.4"
-    "@signalsafe/simulator-theme-bootstrap": "npm:0.13.7"
+    "@signalsafe/simulator-react": "npm:0.22.4 || 0.23.0-beta.0"
+    "@signalsafe/simulator-theme-bootstrap": "npm:0.13.7 || 0.14.0-beta.0"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/react": "npm:^16.3.3"
     "@types/node": "npm:26.6.12"
@@ -592,8 +592,8 @@ __metadata:
   dependencies:
     "@popperjs/core": "npm:2.11.8"
     "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0-beta.0"
-    "@signalsafe/simulator-react": "npm:0.22.4"
-    "@signalsafe/simulator-theme-bootstrap": "npm:0.13.7"
+    "@signalsafe/simulator-react": "npm:0.22.4 || 0.23.0-beta.0"
+    "@signalsafe/simulator-theme-bootstrap": "npm:0.13.7 || 0.14.0-beta.0"
     "@signalsafe/tree-spec-editor-theme-bootstrap": "npm:0.3.21"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^8.0.0"
@@ -615,21 +615,21 @@ __metadata:
     zod: "npm:^4.6.7"
   peerDependencies:
     "@signalsafe/simulator-core": ^0.7.4 || 0.8.0-beta.0
-    "@signalsafe/simulator-react": ^0.22.4
-    "@signalsafe/simulator-theme-bootstrap": ^0.13.6
-    "@signalsafe/tree-spec-editor-theme-bootstrap": ^0.3.9
+    "@signalsafe/simulator-react": ^0.22.4 || 0.23.0-beta.0
+    "@signalsafe/simulator-theme-bootstrap": ^0.13.6 || 0.14.0-beta.0
+    "@signalsafe/tree-spec-editor-theme-bootstrap": ^0.3.9 || 0.4.0-beta.0
     bootstrap: ^5.3.0
     react: ^18.0.0 || ^19.3.1
     react-dom: ^18.0.0 || ^19.3.1
   languageName: unknown
   linkType: soft
 
-"@signalsafe/simulator-react@npm:0.22.4, @signalsafe/simulator-react@workspace:packages/ui/react":
+"@signalsafe/simulator-react@npm:0.22.4 || 0.23.0-beta.0, @signalsafe/simulator-react@workspace:packages/ui/react":
   version: 0.0.0-use.local
   resolution: "@signalsafe/simulator-react@workspace:packages/ui/react"
   dependencies:
     "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0-beta.0"
-    "@signalsafe/simulator-theme-bootstrap": "npm:0.13.7"
+    "@signalsafe/simulator-theme-bootstrap": "npm:0.13.7 || 0.14.0-beta.0"
     "@signalsafe/tree-spec": "npm:^0.4.7"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/react": "npm:^16.3.3"
@@ -649,7 +649,7 @@ __metadata:
     vite: "npm:8.4.4"
     vitest: "npm:5.1.2"
   peerDependencies:
-    "@signalsafe/simulator-theme-bootstrap": ^0.13.7
+    "@signalsafe/simulator-theme-bootstrap": ^0.13.7 || 0.14.0-beta.0
     react: ^18.0.0 || ^19.3.1
     react-dom: ^18.0.0 || ^19.3.1
   peerDependenciesMeta:
@@ -658,12 +658,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@signalsafe/simulator-theme-bootstrap@npm:0.13.7, @signalsafe/simulator-theme-bootstrap@workspace:packages/theme/bootstrap":
+"@signalsafe/simulator-theme-bootstrap@npm:0.13.7 || 0.14.0-beta.0, @signalsafe/simulator-theme-bootstrap@workspace:packages/theme/bootstrap":
   version: 0.0.0-use.local
   resolution: "@signalsafe/simulator-theme-bootstrap@workspace:packages/theme/bootstrap"
   dependencies:
     "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0-beta.0"
-    "@signalsafe/simulator-device": "npm:0.22.3"
+    "@signalsafe/simulator-device": "npm:0.22.3 || 0.23.0-beta.0"
     c8: "npm:^12.0.0"
     oxlint: "npm:1.98.0"
     playwright: "npm:1.66.0"
