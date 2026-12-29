@@ -1,4 +1,10 @@
-# Current package state: 0.1.6
+# Simulator Editor 0.2.0
+
+Use Core 0.8.0, Simulator React 0.23.0 and Simulator Bootstrap theme 0.14.0 together. Device 0.23.0 supplies the optional host preview. The authoring panels use TreeSpec Editor Bootstrap theme 0.4.0 or a compatible 0.3.x version starting at 0.3.9.
+
+The standalone example keeps its published dependency set until the candidate is available on npm. See the [release guide](../RELEASING.md) and [changelog](../CHANGELOG.md).
+
+## Historical standalone release 0.1.6
 
 Release `0.1.6` is published through trusted GitHub Actions OIDC provenance.
 The served registry archive matches the reviewed candidate across all 186 owned

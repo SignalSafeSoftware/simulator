@@ -1,15 +1,13 @@
 # @signalsafe/simulator-editor-react
 
-[![Build](https://github.com/SignalSafeSoftware/simulator-editor-react/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/SignalSafeSoftware/simulator-editor-react/actions/workflows/ci.yml)
+[![Build](https://github.com/SignalSafeSoftware/simulator/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/SignalSafeSoftware/simulator/actions/workflows/ci.yml)
 [![npm version](https://img.shields.io/npm/v/@signalsafe/simulator-editor-react?logo=npm)](https://www.npmjs.com/package/@signalsafe/simulator-editor-react)
 [![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/simulator-editor-react?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/simulator-editor-react)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/simulator-editor-react/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/simulator/blob/main/packages/editor/react/LICENSE)
 
-Published 0.1.6 release: integrate host-owned Page selection through the existing collection workspace. React 18.3.1 and 19.3.1 remain the supported peer cohort. Development uses the simulator-react workspace at 0.22.4 and the preview example uses published simulator-device 0.22.3. Normal registry locks replace the temporary review artifacts. The example now uses registry editor 0.1.6; installed host adoption and GitHub Pages deployment remain separate checks.
+[Repository](https://github.com/SignalSafeSoftware/simulator/tree/main/packages/editor/react) · [Live editor example](https://signalsafesoftware.github.io/simulator-editor-react/) · [Package links and examples](docs/links.md)
 
-[Repository](https://github.com/SignalSafeSoftware/simulator-editor-react) · [Live editor example](https://signalsafesoftware.github.io/simulator-editor-react/) · [Package links and examples](docs/links.md)
-
-The current published release is **0.1.6**; the prior baseline is **0.1.5**. See [current summary](docs/current-state-summary.md), [changelog](CHANGELOG.md) and [November 22 release verification](docs/release-2026-11-22.md). Publication status and installed host versions are tracked separately.
+Simulator Editor 0.2.0 supports Simulator Core 0.8.0, Simulator React 0.23.0 and Bootstrap theme 0.14.0. Hosts can inject Device 0.23.0 through `renderPreview`. See the [compatibility notes](docs/current-state-summary.md), [changelog](CHANGELOG.md) and [release guide](RELEASING.md).
 
 Controlled React authoring for simulator content. This package contains the existing conversation, message, contact, email, phone, browser, Home and starting-screen editors extracted from DeliveryPlus.
 
@@ -37,10 +35,10 @@ Use `disabled` for read-only authoring. `onValidityChange` reports whether the c
 
 Import Bootstrap 5 once in the host, then `@signalsafe/simulator-editor-react/styles.css`. The editor reuses the graph editor's Bootstrap panel/icon theme through its peer dependency. The phone preview keeps its own simulator theme. Row summaries are capped at 40 Unicode characters; full content is preserved.
 
-## Installation
+## Installation after publication
 
 ```sh
-npm install @signalsafe/simulator-editor-react@0.1.3
+yarn add @signalsafe/simulator-editor-react@0.2.0
 ```
 
 Install its declared React, Bootstrap and SignalSafe peer dependencies in your host. DeliveryPlus uses the published package directly; local review archives and TypeScript aliases are not required.

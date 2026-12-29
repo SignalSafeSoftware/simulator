@@ -1,10 +1,10 @@
 {
     "name": "@signalsafe/simulator-editor-react",
-    "version": "0.2.0-beta.0",
+    "version": "0.2.0",
     "description": "Controlled React authoring workspace and panels for SignalSafe simulator data.",
     "homepage": "https://signalsafesoftware.github.io/simulator-editor-react/",
     "bugs": {
-        "url": "https://github.com/SignalSafeSoftware/simulator-editor-react/issues"
+        "url": "https://github.com/SignalSafeSoftware/simulator/issues"
     },
     "license": "MIT",
     "repository": {
@@ -216,7 +216,7 @@
         "@signalsafe/simulator-core": "^0.7.4 || 0.8.0",
         "@signalsafe/simulator-react": "^0.22.4 || 0.23.0",
         "@signalsafe/simulator-theme-bootstrap": "^0.13.6 || 0.14.0",
-        "@signalsafe/tree-spec-editor-theme-bootstrap": "^0.3.9 || 0.4.0-beta.0",
+        "@signalsafe/tree-spec-editor-theme-bootstrap": "^0.3.9 || 0.4.0",
         "bootstrap": "^5.3.0",
         "react": "^18.0.0 || ^19.3.1",
         "react-dom": "^18.0.0 || ^19.3.1"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Add support for Simulator Core 0.8.0, Simulator React 0.23.0 and Simulator Bootstrap theme 0.14.0. Retain the previous stable peer ranges.
+- Support TreeSpec Editor Bootstrap theme 0.4.0 alongside compatible 0.3.x releases. Consumers of the 0.4.0 beta should upgrade to stable.
+
 ## 0.1.6 — 2026-12-16
 
 - Use published simulator-react 0.22.4 for development and simulator-device 0.22.3 for the preview example, with normal registry dependency locks and preserved security overrides.
