@@ -540,7 +540,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@signalsafe/simulator-core@npm:0.7.4 || 0.8.0-beta.0, @signalsafe/simulator-core@workspace:packages/core":
+"@signalsafe/simulator-core@npm:0.7.4 || 0.8.0, @signalsafe/simulator-core@workspace:packages/core":
   version: 0.0.0-use.local
   resolution: "@signalsafe/simulator-core@workspace:packages/core"
   dependencies:
@@ -561,7 +561,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@signalsafe/simulator-device@workspace:packages/device/react"
   dependencies:
-    "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0-beta.0"
+    "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0"
     "@signalsafe/simulator-react": "npm:0.22.4 || 0.23.0-beta.0"
     "@signalsafe/simulator-theme-bootstrap": "npm:0.13.7 || 0.14.0-beta.0"
     "@testing-library/dom": "npm:^10.4.2"
@@ -591,7 +591,7 @@ __metadata:
   resolution: "@signalsafe/simulator-editor-react@workspace:packages/editor/react"
   dependencies:
     "@popperjs/core": "npm:2.11.8"
-    "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0-beta.0"
+    "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0"
     "@signalsafe/simulator-react": "npm:0.22.4 || 0.23.0-beta.0"
     "@signalsafe/simulator-theme-bootstrap": "npm:0.13.7 || 0.14.0-beta.0"
     "@signalsafe/tree-spec-editor-theme-bootstrap": "npm:0.3.21"
@@ -614,7 +614,7 @@ __metadata:
     vitest: "npm:5.1.2"
     zod: "npm:^4.6.7"
   peerDependencies:
-    "@signalsafe/simulator-core": ^0.7.4 || 0.8.0-beta.0
+    "@signalsafe/simulator-core": ^0.7.4 || 0.8.0
     "@signalsafe/simulator-react": ^0.22.4 || 0.23.0-beta.0
     "@signalsafe/simulator-theme-bootstrap": ^0.13.6 || 0.14.0-beta.0
     "@signalsafe/tree-spec-editor-theme-bootstrap": ^0.3.9 || 0.4.0-beta.0
@@ -628,7 +628,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@signalsafe/simulator-react@workspace:packages/ui/react"
   dependencies:
-    "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0-beta.0"
+    "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0"
     "@signalsafe/simulator-theme-bootstrap": "npm:0.13.7 || 0.14.0-beta.0"
     "@signalsafe/tree-spec": "npm:^0.4.7"
     "@testing-library/dom": "npm:^10.4.2"
@@ -662,7 +662,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@signalsafe/simulator-theme-bootstrap@workspace:packages/theme/bootstrap"
   dependencies:
-    "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0-beta.0"
+    "@signalsafe/simulator-core": "npm:0.7.4 || 0.8.0"
     "@signalsafe/simulator-device": "npm:0.22.3 || 0.23.0-beta.0"
     c8: "npm:^12.0.0"
     oxlint: "npm:1.98.0"
