@@ -1,31 +1,17 @@
 # @signalsafe/simulator-device
 
-[![Build](https://github.com/SignalSafeSoftware/simulator-device/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/SignalSafeSoftware/simulator-device/actions/workflows/ci.yml)
-[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=SignalSafeSoftware_simulator-device&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=SignalSafeSoftware_simulator-device)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=SignalSafeSoftware_simulator-device&metric=coverage)](https://sonarcloud.io/summary/new_code?id=SignalSafeSoftware_simulator-device)
+[![Build](https://github.com/SignalSafeSoftware/simulator/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/SignalSafeSoftware/simulator/actions/workflows/ci.yml)
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=SignalSafeSoftware_simulator-successor&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=SignalSafeSoftware_simulator-successor)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=SignalSafeSoftware_simulator-successor&metric=coverage)](https://sonarcloud.io/summary/new_code?id=SignalSafeSoftware_simulator-successor)
 [![npm version](https://img.shields.io/npm/v/@signalsafe/simulator-device?logo=npm)](https://www.npmjs.com/package/@signalsafe/simulator-device)
 [![npm downloads per month](https://img.shields.io/npm/dm/@signalsafe/simulator-device?label=downloads%2Fmonth)](https://www.npmjs.com/package/@signalsafe/simulator-device)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/simulator-device/blob/main/LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/SignalSafeSoftware/simulator/blob/main/packages/device/react/LICENSE)
 
-Prepared 0.22.3: Shared browser navigation for device apps and authored scenarios, consuming the published simulator-react 0.22.4 cohort. React 18.3.1 and 19.3.1 remain supported. See the current summary for qualification and publication evidence.
+Simulator Device 0.23.0 supports Simulator Core 0.8.0, Simulator React 0.23.0 and Bootstrap theme 0.14.0. It composes the shared screens for device apps and authored scenarios.
 
-[Repository](https://github.com/SignalSafeSoftware/simulator-device) · [Live shared device example](https://signalsafesoftware.github.io/simulator-device/) · [Package links and examples](docs/links.md)
+[Repository](https://github.com/SignalSafeSoftware/simulator/tree/main/packages/device/react) · [Live shared device example](https://signalsafesoftware.github.io/simulator-device/) · [Package links and examples](docs/links.md)
 
-Source, registry releases and unpublished review artifacts are tracked separately. See [current summary](docs/current-state-summary.md), [changelog](CHANGELOG.md) and [coordinated release preparation](docs/release-2026-11-10.md). Publication status and installed host versions are tracked separately.
-
-Historical release source checkpoint: **0.22.0**. See the [November 15 scope and verification](docs/current-state-summary.md) and [changelog](CHANGELOG.md). Publication and installed host versions are verified separately; earlier local review archives retain their historical provenance.
-
-Previous recorded release source: **0.22.0**. See the [November 15 scope and verification](docs/current-state-summary.md) and [changelog](CHANGELOG.md). Publication and installed host versions are verified separately; earlier local review archives retain their historical provenance.
-
-## 0.21.2 — email layout dependency patch approved 2026-10-21
-
-This approved metadata-only patch adopts exact theme 0.13.2 so hosts use one
-shared theme copy with the corrected email field/body/attachment scroll flow.
-Core 0.7.1, React 0.21.1, public exports and device runtime behavior are unchanged.
-The gallery is rebuilt with the approved theme. Publication requires genuine
-registry lock finalization after theme publication, all existing quality/Sonar/
-packed/gallery gates, and public artifact verification.
-
+See the [current summary](docs/current-state-summary.md), [changelog](CHANGELOG.md) and [release guide](docs/RELEASING.md).
 
 ## Historical coordinated release — approved 2026-10-21
 
@@ -75,8 +61,7 @@ copy package screens or add local CSS skins.
 
 The [local-apps example](docs/examples/local-apps/README.md) runs the published packages
 with fictional starter data, the shared theme and a Reset demo control. It requires
-no backend or credentials and includes a manual GitHub Pages deployment workflow.
-See its README for local commands, browser checks and publication steps.
+no backend or credentials. See its README for local commands and browser checks.
 
 ## Install
 
@@ -483,7 +468,7 @@ For example, `{ home: { settings: HostSettings } }` replaces Settings content
 inside the existing shell and navigation, without intercepting action variants.
 Stable component types receive typed session/location, intercepted dispatch,
 Back and lazy default rendering. See sibling simulator-react
-[`docs/screen-overrides.md`](https://github.com/SignalSafeSoftware/simulator-react/blob/main/docs/screen-overrides.md) for
+[`docs/screen-overrides.md`](https://github.com/SignalSafeSoftware/simulator/blob/main/packages/ui/react/docs/screen-overrides.md) for
 fallback, lifecycle, accessibility and ordered release/adoption requirements.
 Existing contact-detail slots retain their precedence; host integration remains application-owned.
 

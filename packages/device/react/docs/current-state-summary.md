@@ -1,4 +1,10 @@
-# Current package state: 0.22.3
+# Simulator Device
+
+See the [current npm version](https://www.npmjs.com/package/@signalsafe/simulator-device), [release guide](RELEASING.md) and [changelog](../CHANGELOG.md).
+
+## Historical standalone releases
+
+### 0.22.3
 
 The manifest declares the prepared `0.22.3` release. Registry publication,
 installed host adoption and GitHub Pages deployment are separate verification
@@ -27,7 +33,7 @@ packed artifact identities and any remaining publishing or coverage gaps.
 The following dated source records are historical; current versions come from the
 manifest and current availability comes from the registry/release workflows.
 
-# Current npm release: @signalsafe/simulator-device 0.22.1
+### 0.22.1
 
 The trusted-publishing migration prepares patch `0.22.1` under immutable
 GitHub tag `v0.22.1`. Current release and authentication instructions are in
