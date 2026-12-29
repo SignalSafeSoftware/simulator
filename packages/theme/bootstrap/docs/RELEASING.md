@@ -1,5 +1,13 @@
 # Releasing `@signalsafe/simulator-theme-bootstrap`
 
+The [Simulator workflow](https://github.com/SignalSafeSoftware/simulator/blob/main/.github/workflows/ci.yml) uses Yarn 4 and GitHub Actions OIDC. The [npm environment](https://github.com/SignalSafeSoftware/simulator/blob/main/.github/stage-policy.json) permits staging only.
+
+For a stable release, verify the package and consumers, merge the reviewed change and use the `release:stable` label. The owner must authorize the exact version and protected main revision before dispatch. Verify the staged archive and signed provenance before separate approval in npm. After publication, verify registry signatures and the published archive before updating the [release baseline](https://github.com/SignalSafeSoftware/simulator/blob/main/docs/release-baseline.md).
+
+## Historical standalone releases
+
+The records below describe earlier releases. Their tag and publishing instructions no longer apply.
+
 ## Published November 15 release — 0.13.5
 
 Published version: **0.13.5**. [Successful immutable-tag workflow](https://github.com/SignalSafeSoftware/simulator-theme-bootstrap/actions/runs/43796520933); actual registry archive and integrity verified. The coordinated set is core **0.7.3**, React **0.22.0**, device **0.22.0**, theme **0.13.5**. React/device add the optional logical conversation clock and semantic targeting APIs; existing callers remain compatible. See CHANGELOG for the complete payload/mailbox/spacing changes included in this release.

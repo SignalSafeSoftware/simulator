@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0
+
+- Coordinate the theme with Simulator Core 0.8.0 and the monorepo release workflow.
+- Keep the CSS, appearance module and TypeScript declarations identical to 0.13.7.
+
 ## 0.13.7 — 2026-12-03
 
 - Patch development command-spawning and pattern-matching dependencies, including the pinned coverage-tool overrides.
