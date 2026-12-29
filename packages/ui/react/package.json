@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/simulator-react",
-    "version": "0.23.0-beta.0",
+    "version": "0.23.0",
     "type": "module",
     "description": "UI-kit agnostic React device simulator shell, session state, and utilities (no routing or API).",
     "license": "MIT",
@@ -10,7 +10,7 @@
         "directory": "packages/ui/react"
     },
     "bugs": {
-        "url": "https://github.com/SignalSafeSoftware/simulator-react/issues"
+        "url": "https://github.com/SignalSafeSoftware/simulator/issues"
     },
     "homepage": "https://signalsafesoftware.github.io/simulator-device/",
     "keywords": [
@@ -649,7 +649,7 @@
         "build": "npm run check:artifacts && node scripts/clean-dist.mjs && tsc -p tsconfig.build.json && node scripts/fix-node-esm-relative-imports.mjs",
         "lint": "npm run check:modules && oxlint --deny-warnings --report-unused-disable-directives .",
         "typecheck": "tsc --noEmit && npm run typecheck:tests",
-        "publish:dry-run": "npm publish --dry-run",
+        "publish:dry-run": "npm pack --dry-run",
         "smoke:package": "node scripts/smoke-package.mjs",
         "prepublishOnly": "npm run check:release && npm run build",
         "prepare": "npm run build",

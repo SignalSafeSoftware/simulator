@@ -1,8 +1,8 @@
-# Current package state: 0.22.4
+# Simulator React
 
-The manifest declares the prepared `0.22.4` release. Registry publication,
-installed host adoption and GitHub Pages deployment are separate verification
-steps; no completed publication is claimed by this source update.
+See the [current npm version](https://www.npmjs.com/package/@signalsafe/simulator-react), [release guide](RELEASING.md) and [changelog](../CHANGELOG.md).
+
+## Historical standalone releases
 
 The immutable `v0.22.3` release attempt was not published. Its scanner passed
 analysis on the default branch, but the verifier requested `v0.22.3` as a branch
