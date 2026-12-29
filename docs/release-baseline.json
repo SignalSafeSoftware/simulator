@@ -1,9 +1,9 @@
 {
   "simulator-core": {
-    "version": "0.7.4",
-    "sha256": "3d9bdcc45afd4b56a5f4509b0f11254042200c61b6be1845a1e125811ebaae7a",
-    "gitHead": "b570fd4de398088ce3a4a14489793e2660981686",
-    "integrity": "sha512-t0/6rBsCl07/Ps6P/JRnEzQLGaK/Yx2LfWlxQFYCHIuI8ibpWBuH+t1ATPpE7nTKmqySZemgRiIaGZxrlZEs3w=="
+    "version": "0.8.0",
+    "sha256": "7f8f212bc22b2d0f9e14a402e6216d6d1ca0fe23b89b570f5c5ac81f61e63343",
+    "gitHead": "5bb58d14042acd1403813684c9eab90dc12c4761",
+    "integrity": "sha512-HtnRGWLxjntdFkChocxTt9yAH7QuYGCKhrQctlGuTu9w3lFH5K4OTZpAUGoqjRCbrhwFJ2vLE5LSOckSgLm88Q=="
   },
   "simulator-device": {
     "version": "0.22.3",

@@ -1,8 +1,14 @@
 # Simulator release baseline
 
-On 2026-12-19 all five workspace versions matched npm's `latest` tags and the original repositories' main manifests. Each version is occupied. The [reviewed baseline](release-baseline.json) pins the published archive SHA-256 and source commit for each `@signalsafe` package. The [import revisions](../upstreams.json) identify a different point in each repository's history.
+[Core 0.8.0](https://www.npmjs.com/package/@signalsafe/simulator-core/v/0.8.0) was published on 2026-12-29 from [the monorepo workflow](https://github.com/SignalSafeSoftware/simulator/actions/runs/52565815446). The public archive matched the approved stage. The npm registry signature, publication attestation and signed build provenance were verified.
 
-| Original publisher run | Published and staged | Next compatible patch to rehearse |
+The [reviewed baseline](release-baseline.json) pins the published archive SHA-256 and source commit for each `@signalsafe` package. The [import revisions](../upstreams.json) identify a different point in each repository's history.
+
+## Original publisher snapshot
+
+On 2026-12-19 the five workspace versions matched the original publishers and npm’s `latest` tags.
+
+| Original publisher run | Published | Patch available at the time |
 | --- | --- | --- |
 | [Core](https://github.com/SignalSafeSoftware/simulator-core/actions/runs/45306093648/attempts/1) | 0.7.4 | 0.7.5 |
 | [Bootstrap theme](https://github.com/SignalSafeSoftware/simulator-theme-bootstrap/actions/runs/47253780803/attempts/1) | 0.13.7 | 0.13.8 |
@@ -23,6 +29,6 @@ Update the root Yarn lock with the selected manifests, verify an immutable insta
 
 ## Reviewing the evidence
 
-In a clean npm consumer, install the exact baseline versions with strict peers and scripts disabled. Run `npm audit signatures --json --include-attestations`. For each package, verify the npm publish and SLSA subjects against the downloaded tarball's SHA-512 and npm integrity. Check its SHA-256 against this baseline. Compare the SLSA repository, tag and resolved commit (`gitHead`) with the original GitHub tag. The editor used `release.yml`, the other four used `ci.yml`.
+In a clean npm consumer, install the exact baseline versions with strict peers and scripts disabled. Run `npm audit signatures --json --include-attestations`. For each package, verify the npm publish and SLSA subjects against the downloaded tarball's SHA-512 and npm integrity. Check its SHA-256 against this baseline. Match the signed repository, workflow, ref, run and resolved commit to the release evidence. Check the commit against the baseline and any npm `gitHead`. Monorepo releases use `ci.yml` on protected `main`. For standalone releases check the original GitHub tag and workflow (`release.yml` for the editor and `ci.yml` for the others).
 
 All five passed these checks with npm 11.21.2. The original workflows were active. This evidence covers past releases only. Recheck current trusted-publisher grants separately and review each new archive before publication.
