@@ -59,7 +59,7 @@ it("owns editable metadata, section updates, validity, download and complete res
         });
         expect(screen.getByRole("link", { name: "Repository" })).toHaveAttribute(
             "href",
-            "https://github.com/SignalSafeSoftware/simulator-editor-react",
+            "https://github.com/SignalSafeSoftware/simulator",
         );
         expect(screen.getByText("Injected package preview")).toBeInTheDocument();
         fireEvent.change(screen.getByLabelText("Simulator name"), {

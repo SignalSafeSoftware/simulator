@@ -9,6 +9,9 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import "@signalsafe/simulator-editor-react/styles.css";
 import "@signalsafe/simulator-theme-bootstrap/styles.css";
 import "./page.css";
+
+const repository = "https://github.com/SignalSafeSoftware/simulator";
+
 function Example() {
   const [sections, setSections] = useState(exampleSections);
   const [revision, setRevision] = useState(0);
@@ -29,8 +32,8 @@ function Example() {
           SignalSafe · Simulator editor
         </a>
         <nav aria-label="Package links">
-          <a href="https://github.com/SignalSafeSoftware/simulator-editor-react">Repository</a>
-          <a href="https://github.com/SignalSafeSoftware/simulator-editor-react/tree/main/docs/examples/editor">
+          <a href={repository}>Repository</a>
+          <a href={repository + "/tree/main/packages/editor/react/docs/examples/editor"}>
             Example source
           </a>
           <a href="https://signalsafesoftware.github.io/simulator-device/">Device demo</a>
@@ -107,22 +110,22 @@ function Example() {
           </p>
           <ul>
             {[
-              "simulator-core",
-              "simulator-react",
-              "simulator-device",
-              "simulator-theme-bootstrap",
-            ].map((name) => (
+              ["simulator-core", "core"],
+              ["simulator-react", "ui/react"],
+              ["simulator-device", "device/react"],
+              ["simulator-theme-bootstrap", "theme/bootstrap"],
+            ].map(([name, path]) => (
               <li key={name}>
-                <a href={"https://github.com/SignalSafeSoftware/" + name}>{name}</a>
+                <a href={repository + "/tree/main/packages/" + path}>{name}</a>
               </li>
             ))}
           </ul>
           <p>
-            <a href="https://github.com/SignalSafeSoftware/simulator-editor-react/blob/main/README.md">
+            <a href={repository + "/blob/main/packages/editor/react/README.md"}>
               Integration guide
             </a>{" "}
             ·{" "}
-            <a href="https://github.com/SignalSafeSoftware/simulator-editor-react/issues">
+            <a href={repository + "/issues"}>
               Report an issue
             </a>
           </p>

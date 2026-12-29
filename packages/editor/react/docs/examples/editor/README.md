@@ -1,7 +1,7 @@
 # Standalone simulator editor example
 
 - [Live GitHub Page](https://signalsafesoftware.github.io/simulator-editor-react/)
-- [Repository](https://github.com/SignalSafeSoftware/simulator-editor-react)
+- [Repository](https://github.com/SignalSafeSoftware/simulator)
 - [Related device demo](https://signalsafesoftware.github.io/simulator-device/)
 
 [Prepare the patched matcher](../../../../../../docs/dependency-patches.md#isolated-npm-fixtures) at the repository root first. Run with Node 24:

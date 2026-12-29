@@ -1,24 +1,5 @@
-# Releases
+# Releasing `@signalsafe/simulator-editor-react`
 
-## Current npm publishing: GitHub Actions OIDC
+The [Simulator workflow](https://github.com/SignalSafeSoftware/simulator/blob/main/.github/workflows/ci.yml) uses Yarn 4 and GitHub Actions OIDC. The [npm environment](https://github.com/SignalSafeSoftware/simulator/blob/main/.github/stage-policy.json) permits staging only.
 
-The npm package `@signalsafe/simulator-editor-react` uses trusted publishing from
-`SignalSafeSoftware/simulator-editor-react`, workflow `release.yml`. The connection permits
-`npm publish` and staged publishing; separate dist-tag management is not granted.
-Publishing jobs use GitHub-hosted runners, Node 24, npm 11.21.2 and scoped
-`id-token: write` permission. Reusable workflow callers also grant this permission.
-No `NPM_TOKEN` publishing secret or `npm whoami` precheck is required.
-
-For this migration, release `0.1.4` with immutable tag `v0.1.4`
-after the migration PR and all required checks pass. Publish only through the
-workflow after merging the reviewed commit; do not move an existing release tag.
-Existing quality gates, package smoke checks and approved-archive checks remain
-required wherever configured. Python releases and dependency-install credentials
-are independent of this npm authentication change.
-
-Verify the GitHub publish job succeeds, npm serves the expected version/archive,
-and the package's trusted publisher status becomes validated. A newly saved
-connection must publish within npm's two-day validation window. Retain existing
-token access until OIDC publishing is verified; disabling token publishing and
-removing unused secrets is a separate follow-up. Never log credentials or OIDC tokens.
-
+For a stable release, verify the package and consumers, merge the reviewed change and use the `release:stable` label. The owner must authorize the exact version and protected main revision before dispatch. Verify the staged archive and signed provenance before separate approval in npm. After publication, verify registry signatures and the published archive before updating the [release baseline](https://github.com/SignalSafeSoftware/simulator/blob/main/docs/release-baseline.md).

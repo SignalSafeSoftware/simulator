@@ -2,7 +2,19 @@ import {test,expect} from '@playwright/test';
 test('provides reciprocal source links and updates a selected conversation preview',async({page})=>{
  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('./');
- await expect(page.getByRole('link',{name:'Repository',exact:true})).toHaveAttribute('href','https://github.com/SignalSafeSoftware/simulator-editor-react');
+ const repository='https://github.com/SignalSafeSoftware/simulator';
+ for(const [name,path] of [
+  ['Repository',''],
+  ['Example source','/tree/main/packages/editor/react/docs/examples/editor'],
+  ['Integration guide','/blob/main/packages/editor/react/README.md'],
+  ['Report an issue','/issues'],
+  ['simulator-core','/tree/main/packages/core'],
+  ['simulator-react','/tree/main/packages/ui/react'],
+  ['simulator-device','/tree/main/packages/device/react'],
+  ['simulator-theme-bootstrap','/tree/main/packages/theme/bootstrap'],
+ ] as const){
+  await expect(page.getByRole('link',{name,exact:true})).toHaveAttribute('href',repository+path);
+ }
  await expect(page.getByRole('link',{name:'Device demo',exact:true})).toHaveAttribute('href','https://signalsafesoftware.github.io/simulator-device/');
  await page.getByRole('treeitem',{name:'Sam Example',exact:true}).click();
  await expect(page.getByRole('complementary',{name:'Live simulator preview'})).toContainText('Let us verify the sender');

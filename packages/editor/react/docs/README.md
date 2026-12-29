@@ -1,6 +1,6 @@
 # Simulator editor documentation
 
-Current release source: editor 0.1.2. See the [release scope, checks and compatibility](release-2026-11-15.md) and [current summary](current-state-summary.md). Public registry archives and installed hosts have separate verification receipts.
+See the [release guide](../RELEASING.md) and [changelog](../CHANGELOG.md) for the current monorepo workflow and compatibility changes.
 
 - [Current source summary, ownership and verification limits](current-state-summary.md).
 - [Integration API, styling and local artifact workflow](../README.md).
