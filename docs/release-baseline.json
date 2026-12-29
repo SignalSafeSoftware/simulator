@@ -24,9 +24,9 @@
     "integrity": "sha512-MKfAytHBg6qkdmfdNg72us0m+/SYf7TGYLSU10+SZkeknMMS+b+/WDIGfaYzfv7jqI87vUgJXJa0Tq7qNWInPg=="
   },
   "simulator-theme-bootstrap": {
-    "version": "0.13.7",
-    "sha256": "c5d6aa834053ea7a325d36e2654b3873cd9d9a132285e3122197b3e1a35afeef",
-    "gitHead": "5a02965fa9a41667ea048f0a015714a95d33428d",
-    "integrity": "sha512-jcQBu6a3DtOVKkTAbbkM/Ls/92pywru9EkVeExGw6j4w+LjWnTEWpSZbVVGzpYVdP9hVrWJRGWaV4gy5ZQkHug=="
+    "version": "0.14.0",
+    "sha256": "fd6180a8a605b9740d5af1252af5c38f29b207ad033df851205bcb164947058a",
+    "gitHead": "cd3c3ad90535e4daf0e685e53ab1960219f80f4e",
+    "integrity": "sha512-p4bRlJZPHuMylgwIg80QieRUv6yZerg4heB9XouCGAGAtASOLJfVOpSnSHEW0WQZsFjxug3LF0AFRLsA1kMq/A=="
   }
 }

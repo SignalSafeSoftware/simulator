@@ -2,6 +2,8 @@
 
 [Core 0.8.0](https://www.npmjs.com/package/@signalsafe/simulator-core/v/0.8.0) was published on 2026-12-29 from [the monorepo workflow](https://github.com/SignalSafeSoftware/simulator/actions/runs/52565815446). The public archive matched the approved stage. The npm registry signature, publication attestation and signed build provenance were verified.
 
+[Bootstrap theme 0.14.0](https://www.npmjs.com/package/@signalsafe/simulator-theme-bootstrap/v/0.14.0) was published on 2026-12-29 from [the monorepo workflow](https://github.com/SignalSafeSoftware/simulator/actions/runs/52602321190). The archive and signed build provenance matched the approved stage. The npm registry signature and publication attestation were verified.
+
 The [reviewed baseline](release-baseline.json) pins the published archive SHA-256 and source commit for each `@signalsafe` package. The [import revisions](../upstreams.json) identify a different point in each repository's history.
 
 ## Original publisher snapshot
