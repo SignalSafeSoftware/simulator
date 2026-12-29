@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0
+
+- Make the refs returned by `usePhoneHistoryFocus` assignable to JSX elements with React 18 and 19 types. Runtime focus handling is unchanged.
+- Coordinate with Simulator Core 0.8.0 and Bootstrap theme 0.14.0 while retaining support for Core 0.7.4 and theme 0.13.7.
+
 ## 0.22.4 — Prepared 2026-12-16
 
 - Bind tag-triggered Sonar verification to the repository default branch, matching the scanner's tag analysis scope. Keep pull-request and branch verification unchanged, including exact revision and quality requirements.

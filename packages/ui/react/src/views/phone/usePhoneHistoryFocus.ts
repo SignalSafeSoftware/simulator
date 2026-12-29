@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef } from 'react';
 
 /** Focus call details on entry and restore the originating list row on return. */
-export function usePhoneHistoryFocus(detailEntryId: string | null | undefined) {
+export function usePhoneHistoryFocus(detailEntryId: string | null | undefined): {
+    rootRef: { current: HTMLDivElement | null };
+    titleRef: { current: HTMLHeadingElement | null };
+} {
     const rootRef = useRef<HTMLDivElement>(null);
     const titleRef = useRef<HTMLHeadingElement>(null);
     const returnEntryId = useRef<string | null>(null);

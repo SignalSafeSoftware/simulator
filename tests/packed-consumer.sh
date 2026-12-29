@@ -13,7 +13,16 @@ locations=$(node scripts/workspaces.mjs)
 export WORKSPACE_PATHS=$locations
 cd "$consumer"
 echo '{"private":true,"type":"module"}' > package.json
-npm install --no-audit --strict-peer-deps --engine-strict --ignore-scripts --no-fund "$candidate"/*/*.tgz "react@$react" "react-dom@$react"
+# Exercise intrinsic element refs against each actual consumer type definition.
+set -- "$candidate"/*/*.tgz "react@$react" "react-dom@$react"
+if [[ -d "$candidate/simulator-react" ]]; then
+  case "$react" in
+    18.*) set -- "$@" @types/react@18.3.3 ;;
+    19.*) set -- "$@" @types/react@19.3.4 ;;
+    *) echo "Unsupported React peer $react" >&2; exit 1 ;;
+  esac
+fi
+npm install --no-audit --strict-peer-deps --engine-strict --ignore-scripts --no-fund "$@"
 npm ls --all > graph.txt
 npm audit --audit-level=info --include=peer --include=optional --include=dev
 node --input-type=module <<'NODE'
@@ -55,3 +64,14 @@ for (const [name, spec] of Object.entries(manifest.dependencies)) {
   console.log(name, pkg.version, 'verified in a clean consumer');
 }
 NODE
+
+if [[ -d "$candidate/simulator-react" ]]; then
+  cat > history-focus.tsx <<'TSX'
+import { usePhoneHistoryFocus } from '@signalsafe/simulator-react/views/phone/usePhoneHistoryFocus';
+export function History() {
+  const { rootRef, titleRef } = usePhoneHistoryFocus(null);
+  return <div ref={rootRef}><h1 ref={titleRef}>History</h1></div>;
+}
+TSX
+  "$PACKAGE_ROOT/node_modules/.bin/tsc" --noEmit --strict --jsx react-jsx --module nodenext --target es2022 history-focus.tsx
+fi
