@@ -6,10 +6,10 @@
     "integrity": "sha512-HtnRGWLxjntdFkChocxTt9yAH7QuYGCKhrQctlGuTu9w3lFH5K4OTZpAUGoqjRCbrhwFJ2vLE5LSOckSgLm88Q=="
   },
   "simulator-device": {
-    "version": "0.22.3",
-    "sha256": "d100250723b448e3ca837920fda9f9d0d21637379a00db712e4be88587be3c0d",
-    "gitHead": "229d950aab44167b8dd0d56937ff22463ba4c84f",
-    "integrity": "sha512-PJk/M8QpbOP2DTgT/WPCMyaCDkUf1CC4jQyrdx1cbTylanqsdRuN4jzpJeUTo+pVvnb2GTx4XCetcvpn9p2wjA=="
+    "version": "0.23.0",
+    "sha256": "11327b6925fb2547b629cc7490d06cb3170d264a0f26a223256dce7fe5cae287",
+    "gitHead": "3d1352c1c1f37c6bdcc2afdd0fb523e3053d05dc",
+    "integrity": "sha512-gR78Z1JZSihBfs16MRxHZR+JKp+ybNFIOsOIrNJLmxM00MK7Sw3ezFpskNzqRTdyt7Cx7n8PVS8hLmtOqw19Kw=="
   },
   "simulator-editor-react": {
     "version": "0.1.6",
