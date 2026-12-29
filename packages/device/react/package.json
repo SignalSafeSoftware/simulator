@@ -1,6 +1,6 @@
 {
     "name": "@signalsafe/simulator-device",
-    "version": "0.23.0-beta.0",
+    "version": "0.23.0",
     "type": "module",
     "description": "Reusable full phone/device simulator UI composition on top of @signalsafe/simulator-react.",
     "license": "MIT",
@@ -10,7 +10,7 @@
         "directory": "packages/device/react"
     },
     "bugs": {
-        "url": "https://github.com/SignalSafeSoftware/simulator-device/issues"
+        "url": "https://github.com/SignalSafeSoftware/simulator/issues"
     },
     "homepage": "https://signalsafesoftware.github.io/simulator-device/",
     "keywords": [
@@ -157,7 +157,7 @@
         "lint": "npm run check:modules && oxlint --deny-warnings --report-unused-disable-directives .",
         "typecheck": "tsc --noEmit && npm run typecheck:tests",
         "smoke:package": "node scripts/smoke-package.mjs",
-        "publish:dry-run": "npm publish --dry-run",
+        "publish:dry-run": "npm pack --dry-run",
         "prepublishOnly": "npm run check:release && npm run build",
         "prepare": "npm run build && npm run check:gallery && npm run build:gallery",
         "test": "vitest run",

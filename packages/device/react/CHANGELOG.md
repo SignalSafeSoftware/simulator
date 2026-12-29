@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0
+
+- Support Simulator Core 0.8.0, Simulator React 0.23.0 and Bootstrap theme 0.14.0 while retaining compatibility with Core 0.7.4, Simulator React 0.22.4 and theme 0.13.7.
+- Update the gallery and release instructions for the Simulator monorepo.
+
 ## 0.22.3 — Prepared 2026-12-16
 
 - Restore normal registry dependency locks with simulator-react 0.22.4; retain the TreeSpec 0.4.7 security override. The failed unpublished React 0.22.3 attempt is not a dependency.
