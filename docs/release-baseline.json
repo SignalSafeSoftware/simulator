@@ -18,10 +18,10 @@
     "integrity": "sha512-yJJ2dNIgSHYUHssj3XpxXtvKd0/ylH+g453D4X21bOgKoI/HS5gNP4PPDgok5W+F3Suzg5eKacSHvX1ZJ6p8FA=="
   },
   "simulator-react": {
-    "version": "0.22.4",
-    "sha256": "5a7cd1226a893f6f36e680b54c08abc263d939c17b9ed108b8f6e95d16e8fc88",
-    "gitHead": "6607102ead1d8631e30ce27d7b96bf5187decc4f",
-    "integrity": "sha512-MKfAytHBg6qkdmfdNg72us0m+/SYf7TGYLSU10+SZkeknMMS+b+/WDIGfaYzfv7jqI87vUgJXJa0Tq7qNWInPg=="
+    "version": "0.23.0",
+    "sha256": "3e2b8683a808aa130655c33d35fd61e3593583d436e2609eb8c34dd9e3a103f8",
+    "gitHead": "d8e1bb0c544424c2c9bdc05ba700610b03d1cdca",
+    "integrity": "sha512-pzsORd0mPr3lU2Q/xQEbcHMIwg79Egn3v+fW+4W9+6BDnDkE6/oJYcOsEumKBU3QOJWO5XdraReW9M7yy7yplQ=="
   },
   "simulator-theme-bootstrap": {
     "version": "0.14.0",
