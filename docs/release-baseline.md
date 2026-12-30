@@ -8,6 +8,8 @@
 
 [Simulator Device 0.23.0](https://www.npmjs.com/package/@signalsafe/simulator-device/v/0.23.0) was published on 2026-12-29 from [the monorepo workflow](https://github.com/SignalSafeSoftware/simulator/actions/runs/52629003340). The archive and signed build provenance matched the approved stage. The npm registry signature and publication attestation were verified.
 
+[Simulator Editor 0.2.0](https://www.npmjs.com/package/@signalsafe/simulator-editor-react/v/0.2.0) was published on 2026-12-30 from [the monorepo workflow](https://github.com/SignalSafeSoftware/simulator/actions/runs/52641914550). The archive and signed build provenance matched the approved stage. The npm registry signature and publication attestation were verified.
+
 The [reviewed baseline](release-baseline.json) pins the published archive SHA-256 and source commit for each `@signalsafe` package. The [import revisions](../upstreams.json) identify a different point in each repository's history.
 
 ## Original publisher snapshot

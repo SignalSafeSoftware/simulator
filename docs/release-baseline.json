@@ -12,10 +12,10 @@
     "integrity": "sha512-gR78Z1JZSihBfs16MRxHZR+JKp+ybNFIOsOIrNJLmxM00MK7Sw3ezFpskNzqRTdyt7Cx7n8PVS8hLmtOqw19Kw=="
   },
   "simulator-editor-react": {
-    "version": "0.1.6",
-    "sha256": "e74b12bf00bc513ec9f968676c552016c017d31f0ed37311ac008dd309b3b1ec",
-    "gitHead": "52264dfc2f816aecac8ddf6abf03a071d7f8d2ae",
-    "integrity": "sha512-yJJ2dNIgSHYUHssj3XpxXtvKd0/ylH+g453D4X21bOgKoI/HS5gNP4PPDgok5W+F3Suzg5eKacSHvX1ZJ6p8FA=="
+    "version": "0.2.0",
+    "sha256": "b0f400e4e1d9032e73c0aca522d06f1fe90e62e9f7ac8a8051ba47337c8f5484",
+    "gitHead": "6ca91eb9159f12c229d1e2eeafbd08e614a5bdda",
+    "integrity": "sha512-WzXOUZiW5eyyDulX4AX0efv5weO/NMdQe6+wBYVDa9H2LumIoaXfJoKPSN0kKTFGzM0UIWYbvfa0XpHT13cftw=="
   },
   "simulator-react": {
     "version": "0.23.0",
