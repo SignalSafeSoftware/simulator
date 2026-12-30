@@ -8,6 +8,7 @@ const parameters = new URLSearchParams(window.location.search);
 const width = Number(parameters.get('width'));
 if (![320, 430].includes(width)) throw new Error('Unsupported fixture width');
 const value = structuredClone(approved);
+if (parameters.get('screen') === 'list') value.entry_point.screen = 'list';
 if (parameters.get('variant') === 'stress') {
     Object.assign(value.email.detail, {
         to: 'employee-with-a-long-address@example.test',

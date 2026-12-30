@@ -18,7 +18,7 @@
         "picomatch@npm:^4.0.7": "patch:picomatch@npm%3A4.0.7#~/.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch",
         "picomatch@npm:^4.0.4": "patch:picomatch@npm%3A4.0.7#~/.yarn/patches/picomatch-npm-4.0.7-2906b103fe.patch",
         "test-exclude@npm:8.0.0/glob": "14.0.7",
-        "test-exclude@npm:8.0.0/minimatch": "11.0.10"
+        "test-exclude@npm:8.0.0/minimatch": "11.0.26"
     },
     "devDependencies": {
         "madge": "8.0.0",

@@ -165,6 +165,19 @@ test('actual shared email fields, body and extras remain ordered and reachable',
     try {
         const browser = await chromium.launch();
         try {
+            const inbox = await browser.newPage();
+            await inbox.goto(`${origin}/fixture?width=320&enlarged=1&screen=list`);
+            const row = inbox.getByRole('button', { name: /Acknowledge updated employee handbook/ });
+            const bounds = await row.evaluate((button) => ({
+                overflow: button.scrollWidth - button.clientWidth,
+                subject: button.querySelector('strong').clientWidth,
+                date: button.querySelector('time').clientWidth,
+            }));
+            assert.ok(bounds.overflow <= tolerance, 'The enlarged Inbox row must fit its button');
+            assert.ok(bounds.subject > 0 && bounds.date > 0, 'Subject and date must both remain visible');
+            await row.press('Enter');
+            await assertMessageContent(inbox, false);
+            await inbox.close();
             const scenarios = [320, 430].flatMap((width) => [false, true].flatMap((enlarged) => ['approved', 'stress'].map((variant) => ({ width, enlarged, variant }))));
             for (const scenario of scenarios) await assertScenario(browser, origin, scenario);
         } finally {

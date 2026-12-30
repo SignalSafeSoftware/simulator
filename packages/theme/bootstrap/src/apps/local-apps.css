@@ -266,6 +266,7 @@
 }
 .prototype-mail-content > .prototype-mail-heading {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: space-between;
   margin-bottom: 0.25rem;
@@ -277,7 +278,6 @@
   white-space: nowrap;
 }
 .prototype-mail-heading time {
-  flex-shrink: 0;
   font-size: 0.8rem;
 }
 .prototype-mail-search {
