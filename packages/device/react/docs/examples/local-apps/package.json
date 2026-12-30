@@ -15,7 +15,7 @@
         "@signalsafe/simulator-theme-bootstrap": "0.13.7",
         "react": "19.3.1",
         "react-dom": "19.3.1",
-        "libphonenumber-js": "1.13.18"
+        "libphonenumber-js": "1.13.19"
     },
     "devDependencies": {
         "@playwright/test": "1.66.0",
